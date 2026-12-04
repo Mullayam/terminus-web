@@ -54,6 +54,19 @@ export interface WidgetRecord {
     docked?: boolean;
 }
 
+/**
+ * Cached SFTP path-bar autocomplete: the directories found two levels under
+ * `dirPath` on one host. Keyed by `${hostKey}::${dirPath}`.
+ */
+export interface SftpDirSuggestionRecord {
+    id: string;
+    hostKey: string;
+    dirPath: string;
+    /** Paths relative to dirPath, e.g. "projects" and "projects/app". */
+    dirs: string[];
+    updatedAt: number;
+}
+
 type Tables = {
     all_commands: EntityTable<{
         name: string,
@@ -63,15 +76,18 @@ type Tables = {
     session_themes: EntityTable<SessionThemeRecord, "sessionId">
     shell_history: EntityTable<ShellHistoryRecord, "host">
     widgets: EntityTable<WidgetRecord, "id">
+    sftp_dir_suggestions: EntityTable<SftpDirSuggestionRecord, "id">
 }
 const tables: CreatePKTableSchema<Tables> = {
     all_commands: "++command",
     hosts: "++id,host",
     session_themes: "++sessionId",
     shell_history: "++host",
-    widgets: "id"
+    widgets: "id",
+    // Explicit string key (`${hostKey}::${dirPath}`), not auto-increment.
+    sftp_dir_suggestions: "id,hostKey" as unknown as CreatePKTableSchema<Tables>["sftp_dir_suggestions"]
 }
-export const idb = new IDB<Tables>(tables, IDB_NAME, 7, [
+export const idb = new IDB<Tables>(tables, IDB_NAME, 8, [
     // v5: drop `session_themes`. Its primary key was changed in-place from
     // `sessionId` to `++sessionId`, which Dexie cannot migrate and made the
     // whole DB fail to open (DatabaseClosedError → hosts stopped storing/showing).
