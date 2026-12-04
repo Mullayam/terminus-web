@@ -243,6 +243,7 @@ const XTerminal = memo(function XTerminal({
   const commandPaletteEnabled = useTabStore((s) => s.settings.commandPalette);
   const commandExplainEnabled = useTabStore((s) => s.settings.commandExplain);
   const commandBlocksEnabled = useTabStore((s) => s.settings.commandBlocks);
+  const quickCommandsEnabled = useTabStore((s) => s.settings.quickCommands);
   const isRightSidebarOpen = useTabStore((s) => s.rightSidebarOpen);
   const isAIChatOpen = useAIChatStore((s) => s.isOpen);
   const sessionTheme = useSSHStore((s) => s.sessionThemes[sessionId]) || 'custom';
@@ -1449,7 +1450,7 @@ const XTerminal = memo(function XTerminal({
       })()}
 
       {/* Quick-command buttons (docked bottom-right, drag down to hide) */}
-      {!isAltScreen && (() => {
+      {!isAltScreen && quickCommandsEnabled && (() => {
         const t = XtermTheme[sessionTheme] || XtermTheme.default;
         return (
           <QuickCommands

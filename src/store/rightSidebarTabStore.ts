@@ -41,6 +41,10 @@ interface Settings {
   commandBlocks: boolean;
   /** Show a Monaco diff before writing an SFTP file */
   diffBeforeSave: boolean;
+  /** Show open custom widgets (floating panels / dashboard grid) */
+  widgets: boolean;
+  /** Show the docked quick-command buttons bar */
+  quickCommands: boolean;
   fontSize: 'small' | 'medium' | 'large';
 }
 
@@ -68,6 +72,40 @@ interface TabState {
   checkForUpdate: () => Promise<void>;
   /** Mark current latest as stored (after user acknowledges). */
   dismissUpdate: () => void;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  theme: 'custom',
+  notifications: true,
+  autoSave: true,
+  autocomplete: true,
+  suggestionBox: true,
+  diagnostics: false,
+  commandPalette: true,
+  commandExplain: true,
+  commandBlocks: true,
+  diffBeforeSave: true,
+  widgets: true,
+  quickCommands: true,
+  fontSize: 'medium',
+};
+
+const LS_SETTINGS = 'terminus-terminal-settings';
+
+/** Saved settings merged over defaults, so new keys get their default value. */
+function loadSettings(): Settings {
+  try {
+    const raw = localStorage.getItem(LS_SETTINGS);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') return { ...DEFAULT_SETTINGS, ...parsed };
+    }
+  } catch { /* ignore corrupt state */ }
+  return { ...DEFAULT_SETTINGS };
+}
+
+function persistSettings(settings: Settings) {
+  try { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); } catch { /* ignore */ }
 }
 
 export const useTabStore = create<TabState>((set, get) => ({
@@ -142,19 +180,7 @@ export const useTabStore = create<TabState>((set, get) => ({
       createdAt: new Date(Date.now() - 1000 * 60 * 60) // 1 hour ago
     }
   ],
-  settings: {
-    theme: 'custom',
-    notifications: true,
-    autoSave: true,
-    autocomplete: true,
-    suggestionBox: true,
-    diagnostics: false,
-    commandPalette: true,
-    commandExplain: true,
-    commandBlocks: true,
-    diffBeforeSave: true,
-    fontSize: 'medium'
-  },
+  settings: loadSettings(),
   setActiveTab: (tab) => set({ activeTab: tab }),
   executeCommand: (commandId) => {
     const commands = get().commands;
@@ -176,9 +202,11 @@ export const useTabStore = create<TabState>((set, get) => ({
     }));
   },
   updateSettings: (newSettings) => {
-    set(state => ({ 
-      settings: { ...state.settings, ...newSettings } 
-    }));
+    set(state => {
+      const settings = { ...state.settings, ...newSettings };
+      persistSettings(settings);
+      return { settings };
+    });
   },
   toggleLeftSidebar: () => set(state => ({ leftSidebarOpen: !state.leftSidebarOpen })),
   toggleRightSidebar: () => set(state => ({ rightSidebarOpen: !state.rightSidebarOpen })),

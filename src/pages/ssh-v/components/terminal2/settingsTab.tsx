@@ -1,7 +1,7 @@
 
 import { type ReactNode } from 'react';
-import { AlertCircle, Palette, RotateCcw, Save, Type, Bell, Sparkles, Command, Blocks, GitCompare, SquareTerminal, FileCode, Lightbulb } from 'lucide-react';
-import { useTabStore } from '@/store/rightSidebarTabStore';
+import { AlertCircle, Palette, RotateCcw, Save, Type, Bell, Sparkles, Command, Blocks, GitCompare, SquareTerminal, FileCode, Lightbulb, LayoutGrid, Zap, PanelsTopLeft } from 'lucide-react';
+import { useTabStore, DEFAULT_SETTINGS } from '@/store/rightSidebarTabStore';
 import { XtermTheme, ThemeName, themeNames } from '@/pages/ssh-v/components/themes';
 import { useSSHStore } from '@/store/sshStore';
 import { useSessionTheme } from '@/hooks/useSessionTheme';
@@ -80,7 +80,7 @@ export default function SettingsTab() {
     }
   };
 
-  const handleToggleSetting = (key: 'notifications' | 'autoSave' | 'autocomplete' | 'suggestionBox' | 'diagnostics' | 'commandPalette' | 'commandExplain' | 'commandBlocks' | 'diffBeforeSave') => {
+  const handleToggleSetting = (key: 'notifications' | 'autoSave' | 'autocomplete' | 'suggestionBox' | 'diagnostics' | 'commandPalette' | 'commandExplain' | 'commandBlocks' | 'diffBeforeSave' | 'widgets' | 'quickCommands') => {
     updateSettings({ [key]: !settings[key] });
   };
 
@@ -90,19 +90,7 @@ export default function SettingsTab() {
       setSessionTheme(activeTabId, 'custom');
       setSessionFont(activeTabId, { fontSize: 15, fontWeight: '400', fontWeightBold: '700' });
     }
-    updateSettings({
-      theme: 'custom',
-      notifications: true,
-      autoSave: true,
-      autocomplete: true,
-      suggestionBox: true,
-      diagnostics: false,
-      commandPalette: true,
-      commandExplain: true,
-      commandBlocks: true,
-      diffBeforeSave: true,
-      fontSize: 'medium',
-    });
+    updateSettings({ ...DEFAULT_SETTINGS });
   };
 
   return (
@@ -245,12 +233,24 @@ export default function SettingsTab() {
         </div>
         <div className="space-y-2">
           <ToggleRow icon={<Type size={14} />} title="Autocomplete" description="Ghost text & suggestions" checked={settings.autocomplete} onToggle={() => handleToggleSetting('autocomplete')} fg={colors.foreground} />
-          <ToggleRow icon={<Sparkles size={14} />} title="Suggestion Box" description="AI suggestions & ghost text" checked={settings.suggestionBox} onToggle={() => handleToggleSetting('suggestionBox')} fg={colors.foreground} />
           <ToggleRow icon={<Command size={14} />} title="Command Palette" description="Ctrl+K natural-language commands" checked={settings.commandPalette} onToggle={() => handleToggleSetting('commandPalette')} fg={colors.foreground} />
           <ToggleRow icon={<Lightbulb size={14} />} title="Explain Command" description="Ctrl+Shift+E AI explanation before running" checked={settings.commandExplain} onToggle={() => handleToggleSetting('commandExplain')} fg={colors.foreground} />
-          <ToggleRow icon={<Blocks size={14} />} title="Command Blocks" description="Capture, re-run & fix commands" checked={settings.commandBlocks} onToggle={() => handleToggleSetting('commandBlocks')} fg={colors.foreground} />
           <ToggleRow icon={<AlertCircle size={14} />} title="Diagnostics" description="Error & warning detection" checked={settings.diagnostics} onToggle={() => handleToggleSetting('diagnostics')} fg={colors.foreground} />
           <ToggleRow icon={<Bell size={14} />} title="Notifications" description="Show terminal notifications" checked={settings.notifications} onToggle={() => handleToggleSetting('notifications')} fg={colors.foreground} />
+        </div>
+      </div>
+
+      {/* Overlays — show / hide things drawn on top of the terminal */}
+      <div className="rounded-lg p-4 border" style={{ backgroundColor: `${colors.background}dd`, borderColor: `${colors.foreground}20` }}>
+        <div className="flex items-center space-x-2 mb-4">
+          <PanelsTopLeft size={16} className="text-amber-400" />
+          <h4 className="font-medium text-sm" style={{ color: colors.foreground }}>Overlays</h4>
+        </div>
+        <div className="space-y-2">
+          <ToggleRow icon={<LayoutGrid size={14} />} title="Widgets" description="Open widget panels & dashboard grid" checked={settings.widgets} onToggle={() => handleToggleSetting('widgets')} fg={colors.foreground} />
+          <ToggleRow icon={<Zap size={14} />} title="Quick Commands" description="Docked command buttons bar" checked={settings.quickCommands} onToggle={() => handleToggleSetting('quickCommands')} fg={colors.foreground} />
+          <ToggleRow icon={<Sparkles size={14} />} title="Suggestion Box" description="AI suggestions & ghost text" checked={settings.suggestionBox} onToggle={() => handleToggleSetting('suggestionBox')} fg={colors.foreground} />
+          <ToggleRow icon={<Blocks size={14} />} title="Command Blocks" description="Capture, re-run & fix commands" checked={settings.commandBlocks} onToggle={() => handleToggleSetting('commandBlocks')} fg={colors.foreground} />
         </div>
       </div>
 

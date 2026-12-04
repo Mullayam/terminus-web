@@ -45,6 +45,7 @@ export default function TerminalLayout({ children }: { children: React.ReactNode
     const closeWidget = useWidgetStore((s) => s.close);
     const dashboard = useWidgetStore((s) => s.dashboard);
     const toggleDashboard = useWidgetStore((s) => s.toggleDashboard);
+    const widgetsEnabled = useTabStore((s) => s.settings.widgets);
     const { colors } = useSessionTheme();
     const activeTabId = useSSHStore((s) => s.activeTabId);
     const activeTab = useSSHStore((s) => s.tabs.find((t) => t.id === s.activeTabId));
@@ -108,12 +109,12 @@ export default function TerminalLayout({ children }: { children: React.ReactNode
                         <p.Component key={`${p.id}-${sessionId}`} sessionId={sessionId} onClose={() => closePanel(p.id)} />
                     ))}
                     {/* Floating custom widgets */}
-                    {sessionId && !dashboard && openWidgetIds.map((id, i) => {
+                    {sessionId && widgetsEnabled && !dashboard && openWidgetIds.map((id, i) => {
                         const def = widgetDefs.find((d) => d.id === id);
                         return def ? <CustomWidget key={id} def={def} sessionId={sessionId} index={i} onClose={() => closeWidget(id)} /> : null;
                     })}
                     {/* Dashboard grid — tiles all open widgets into a snap grid */}
-                    {sessionId && dashboard && (
+                    {sessionId && widgetsEnabled && dashboard && (
                         <div
                             style={{
                                 position: "fixed", inset: 0, zIndex: 55,

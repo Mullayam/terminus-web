@@ -20,6 +20,7 @@ import { useComposeStore } from "@/store/composeStore";
 import { useKubernetesStore } from "@/store/kubernetesStore";
 import { usePanelStore } from "@/store/panelStore";
 import { PANELS } from "./panels";
+import { useTabStore } from "@/store/rightSidebarTabStore";
 import type { WidgetDef, WidgetRender, WidgetAlert } from "@/lib/widgets/types";
 import { REFRESH_OPTIONS, RENDER_OPTIONS, WIDGET_ACCENTS, WIDGET_TEMPLATE } from "@/lib/widgets/types";
 
@@ -94,6 +95,8 @@ const EMPTY_FORM: FormState = {
 export default function WidgetCenter() {
   const { colors } = useSessionTheme();
   const { defs, openIds, load, addWidget, updateWidget, removeWidget, toggleOpen, dashboard, toggleDashboard } = useWidgetStore();
+  const widgetsEnabled = useTabStore((s) => s.settings.widgets);
+  const updateSettings = useTabStore((s) => s.updateSettings);
   const isDockerOpen = useDockerStore((s) => s.isOpen);
   const toggleDocker = useDockerStore((s) => s.toggle);
   const isComposeOpen = useComposeStore((s) => s.isOpen);
@@ -336,6 +339,16 @@ export default function WidgetCenter() {
         <div>
           <h3 className="text-lg font-semibold" style={{ color: fg }}>Widget Center</h3>
           <p className="text-sm" style={{ color: `${fg}80` }}>Live command panels for this session</p>
+          {!widgetsEnabled && (
+            <button
+              onClick={() => updateSettings({ widgets: true })}
+              className="mt-1.5 text-[11px] underline hover:opacity-80"
+              style={{ color: colors.yellow }}
+              title="Widgets are hidden in Settings — click to show them again"
+            >
+              Widgets are hidden — show them
+            </button>
+          )}
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           <button onClick={toggleDashboard} title={dashboard ? "Exit dashboard" : "Dashboard grid"}
