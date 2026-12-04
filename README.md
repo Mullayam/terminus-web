@@ -34,6 +34,7 @@
 - **Diagnostics overlay** — real-time error/warning detection with AI chat for troubleshooting
 - **Ghost-text autocomplete** — inline command suggestions from shell history, command packs, and context engine
 - **Terminal placeholder hints** — shows tips or random jokes (icanhazdadjoke API) when the prompt is idle
+- **Show / hide overlays** — Settings → *Overlays* has switches for Widgets (floating panels & dashboard grid), Quick Commands bar, Suggestion Box and Command Blocks. Hidden widgets stay open and return when switched back on; terminal settings are saved in the browser and survive reloads
 
 ### 🤝 Collaborative Terminal Sharing (NEW)
 - **Real-time multi-user terminal** — share a live terminal session with teammates via link
@@ -49,6 +50,7 @@
 ### 📁 SFTP File Manager
 - **Multi-tab SFTP** — open multiple remote directories simultaneously
 - **Breadcrumb navigation** — click any segment to jump back
+- **Path-bar folder suggestions** — edit the path, end it with `/` and pause: folders two levels deep are listed with folder icons (e.g. `/home/user/` → `projects/` and `projects/*`). Typing after the slash filters instantly; Tab completes into a folder, ↑/↓ + Enter navigate. Results are cached in IndexedDB per `user@host`, refreshed when they change and removed when the folder no longer exists
 - **Upload & download** — drag-and-drop, multi-file, with progress indicators
 - **Context menu** — 13 operations: rename, move, copy, delete, chmod, new file/folder, download, refresh, etc.
 - **File permission editing** — visual chmod editor
