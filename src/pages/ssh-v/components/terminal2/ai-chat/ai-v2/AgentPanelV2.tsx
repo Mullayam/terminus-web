@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, ArrowLeft, Bot, Send, Square, Trash2, Zap, ZapOff } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Bot, Loader2, Send, Square, Trash2, Zap, ZapOff } from 'lucide-react';
 import { useSessionTheme } from '@/hooks/useSessionTheme';
 import { useAgentV2 } from './useAgentV2';
 import { TranscriptView } from './TranscriptView';
@@ -54,7 +54,7 @@ export default function AgentPanelV2({ sessionId, open, onClose }: Props) {
     const el = scrollRef.current;
     if (!el || !stickRef.current) return;
     el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
-  }, [transcript, confirm]);
+  }, [transcript, confirm, running]);
 
   useEffect(() => {
     if (open) setTimeout(() => inputRef.current?.focus(), 180);
@@ -205,7 +205,26 @@ export default function AgentPanelV2({ sessionId, open, onClose }: Props) {
             </div>
           </div>
         ) : (
-          <TranscriptView items={transcript} colors={colors as Record<string, string>} />
+          <>
+            <TranscriptView items={transcript} colors={colors as Record<string, string>} />
+            {running && !confirm && transcript[transcript.length - 1]?.type !== 'message' && (
+              <div className="flex items-start gap-2 mt-2.5">
+                <div
+                  className="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: `${colors.magenta}20` }}
+                >
+                  <Bot size={12} style={{ color: colors.magenta }} />
+                </div>
+                <div
+                  className="rounded-lg px-3 py-2 text-xs flex items-center gap-1.5"
+                  style={{ backgroundColor: `${colors.foreground}08`, color: `${colors.foreground}70` }}
+                >
+                  <Loader2 size={12} className="animate-spin" />
+                  <span>Thinking…</span>
+                </div>
+              </div>
+            )}
+          </>
         )}
 
         {/* ── Confirmation overlay ── */}
