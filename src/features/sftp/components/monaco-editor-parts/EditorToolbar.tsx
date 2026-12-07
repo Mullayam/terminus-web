@@ -85,91 +85,106 @@ function EditorToolbarInner({
     return (
         <>
         <div
-            className="flex items-center justify-between px-3 py-1.5 shrink-0 select-none"
+            className="flex items-center justify-between gap-3 px-3.5 h-11 shrink-0 select-none"
             style={{
-                background: "var(--editor-sidebar-bg, #252526)",
-                borderBottom: "1px solid var(--editor-border, #3c3c3c)",
-                color: "var(--editor-fg, #d4d4d4)",
+                background: "var(--editor-sidebar-bg, #0f1014)",
+                borderBottom: "1px solid var(--editor-border, rgba(255,255,255,0.07))",
+                color: "var(--editor-fg, #e4e4e7)",
             }}
-        >            {/* Left: file info */}
-            <div className="flex items-center gap-2 min-w-0 overflow-hidden ">
-                <span className="flex items-center space-x-1">
-                    <FileIcon name={currentFileName} isDirectory={false} className="w-4 h-4" />
-                    <span className="text-[13px] font-medium truncate text-gray-200 select-text">
+        >
+            {/* Left: file info */}
+            <div className="flex items-center gap-2.5 min-w-0 overflow-hidden">
+                <span
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border shrink-0"
+                    style={{
+                        background: "var(--editor-hover-bg, rgba(255,255,255,0.04))",
+                        borderColor: "var(--editor-border, rgba(255,255,255,0.08))",
+                    }}
+                >
+                    <FileIcon name={currentFileName} isDirectory={false} className="w-4 h-4 shrink-0" />
+                    <span className="text-[12.5px] font-semibold truncate max-w-[180px] select-text">
                         {currentFileName}
                     </span>
+                    {modified && (
+                        <span
+                            className="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25 shrink-0"
+                            title="Unsaved changes"
+                        >
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                            Unsaved
+                        </span>
+                    )}
                 </span>
-                {modified && (
-                    <span
-                        className="w-2 h-2 rounded-full shrink-0 bg-orange-400"
-                        title="Unsaved changes"
-                    />
-                )}
-                <span className="text-[11px] font-mono truncate hidden sm:inline text-gray-500 select-text">
+                <span
+                    className="text-[11px] font-mono truncate hidden lg:inline opacity-55 select-text"
+                    title={currentFilePath}
+                >
                     {currentFilePath}
                 </span>
             </div>
 
-            {/* Center: announcement badge */}
-            <button
-                onClick={handleOpenChangelog}
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer shrink-0"
-                style={{
-                    background: badgeDismissed
-                        ? "var(--editor-hover-bg, #2d2d2d)"
-                        : "var(--editor-accent, #007acc)",
-                    color: badgeDismissed ? "var(--editor-fg, #999)" : "#fff",
-                    border: badgeDismissed
-                        ? "1px solid var(--editor-border, #3c3c3c)"
-                        : "1px solid transparent",
-                }}
-                title="View changelog"
-            >
-                <Sparkles className="w-3 h-3" />
-                <span>{badgeDismissed ? "Changelog" : "Try new features!"}</span>
-                {!badgeDismissed && (
-                    <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
-                    </span>
-                )}
-            </button>
+            {/* Center: quick links */}
+            <div className="hidden md:flex items-center gap-1.5 shrink-0">
+                <button
+                    onClick={handleOpenChangelog}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer shrink-0"
+                    style={{
+                        background: badgeDismissed
+                            ? "var(--editor-hover-bg, rgba(255,255,255,0.04))"
+                            : "var(--editor-accent, #10b981)",
+                        color: badgeDismissed ? "var(--editor-fg, #a1a1aa)" : "#fff",
+                        border: badgeDismissed
+                            ? "1px solid var(--editor-border, rgba(255,255,255,0.08))"
+                            : "1px solid transparent",
+                    }}
+                    title="View changelog"
+                >
+                    <Sparkles className="w-3 h-3" />
+                    <span>{badgeDismissed ? "Changelog" : "Try new features!"}</span>
+                    {!badgeDismissed && (
+                        <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+                        </span>
+                    )}
+                </button>
 
-            {/* Open in VS Code */}
-            <button
-                onClick={() => {
-                    const url = new URL(window.location.href);
-                    url.protocol = "https:";
-                    url.host = "editor.enjoys.in";
-                    url.port = "";
-                    window.open(url.toString(), "_blank");
-                }}
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer shrink-0"
-                style={{
-                    background: "var(--editor-hover-bg, #2d2d2d)",
-                    color: "var(--editor-fg, #999)",
-                    border: "1px solid var(--editor-border, #3c3c3c)",
-                }}
-                title="Open in VS Code"
-            >
-                <ExternalLink className="w-3 h-3" />
-                <span>Open in VS Code</span>
-            </button>
+                {/* Open in VS Code */}
+                <button
+                    onClick={() => {
+                        const url = new URL(window.location.href);
+                        url.protocol = "https:";
+                        url.host = "editor.enjoys.in";
+                        url.port = "";
+                        window.open(url.toString(), "_blank");
+                    }}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer shrink-0 hover:opacity-90"
+                    style={{
+                        background: "var(--editor-hover-bg, rgba(255,255,255,0.04))",
+                        color: "var(--editor-fg, #a1a1aa)",
+                        border: "1px solid var(--editor-border, rgba(255,255,255,0.08))",
+                    }}
+                    title="Open in VS Code"
+                >
+                    <ExternalLink className="w-3 h-3" />
+                    <span>VS Code Web</span>
+                </button>
 
-            {/* Report Issue */}
-            <button
-                onClick={() => setShowIssueForm(true)}
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer shrink-0"
-                style={{
-                    background: "var(--editor-hover-bg, #2d2d2d)",
-                    color: "var(--editor-fg, #999)",
-                    border: "1px solid var(--editor-border, #3c3c3c)",
-                }}
-                title="Report an issue"
-            >
-                <Bug className="w-3 h-3" />
-                <span>Report Issue</span>
-            </button>
+                {/* Report Issue */}
+                <button
+                    onClick={() => setShowIssueForm(true)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer shrink-0 hover:opacity-90"
+                    style={{
+                        background: "var(--editor-hover-bg, rgba(255,255,255,0.04))",
+                        color: "var(--editor-fg, #a1a1aa)",
+                        border: "1px solid var(--editor-border, rgba(255,255,255,0.08))",
+                    }}
+                    title="Report an issue"
+                >
+                    <Bug className="w-3 h-3" />
+                    <span>Report Issue</span>
+                </button>
+            </div>
 
             {/* Right: actions */}
             <div className="flex items-center gap-1 shrink-0">
@@ -178,7 +193,10 @@ function EditorToolbarInner({
                     onClick={onReload}
                     disabled={loading}
                     title="Reload file from server"
-                    className="p-1.5 rounded-md transition-colors text-gray-400 hover:text-gray-200"
+                    className="p-1.5 rounded-lg transition-colors opacity-75 hover:opacity-100"
+                    style={{
+                        color: "var(--editor-fg, #a1a1aa)",
+                    }}
                 >
                     <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
                 </button>
@@ -187,10 +205,11 @@ function EditorToolbarInner({
                 <button
                     onClick={onToggleWordWrap}
                     title={wordWrap ? "Disable word wrap" : "Enable word wrap"}
-                    className="p-1.5 rounded-md transition-colors"
+                    className="p-1.5 rounded-lg transition-colors"
                     style={{
-                        background: wordWrap ? "#3c3c3c" : "transparent",
-                        color: wordWrap ? "#d4d4d4" : "#808080",
+                        background: wordWrap ? "var(--editor-hover-bg, rgba(255,255,255,0.08))" : "transparent",
+                        color: "var(--editor-fg, #d4d4d8)",
+                        opacity: wordWrap ? 1 : 0.65,
                     }}
                 >
                     <WrapText className="w-3.5 h-3.5" />
@@ -208,16 +227,37 @@ function EditorToolbarInner({
                 <button
                     onClick={onShowShortcuts}
                     title="Keyboard Shortcuts"
-                    className="p-1.5 rounded-md transition-colors text-gray-400 hover:text-gray-200"
+                    className="p-1.5 rounded-lg transition-colors opacity-75 hover:opacity-100"
+                    style={{
+                        color: "var(--editor-fg, #a1a1aa)",
+                    }}
                 >
                     <Info className="w-3.5 h-3.5" />
                 </button>
+
+                {/* Split editor */}
+                {canSplit && (
+                    <button
+                        onClick={onSplit}
+                        title="Split Editor Right"
+                        className="p-1.5 rounded-lg transition-colors opacity-75 hover:opacity-100"
+                        style={{
+                            color: "var(--editor-fg, #a1a1aa)",
+                        }}
+                    >
+                        <Columns2 className="w-3.5 h-3.5" />
+                    </button>
+                )}
 
                 {/* Save */}
                 <button
                     onClick={onSave}
                     disabled={saving || !modified}
-                    className="inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium px-3 py-1.5 rounded-md transition-colors ml-1 bg-blue-600 text-white hover:bg-blue-700"
+                    className="inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium px-3 py-1.5 rounded-lg transition-all ml-1 shadow-sm"
+                    style={{
+                        background: "var(--editor-accent, #10b981)",
+                        color: "#ffffff",
+                    }}
                 >
                     {saving ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -226,45 +266,39 @@ function EditorToolbarInner({
                     )}
                     {saving ? "Saving…" : "Save"}
                 </button>
-
-                {/* Split editor */}
-                {canSplit && (
-                    <button
-                        onClick={onSplit}
-                        title="Split Editor Right"
-                        className="p-1.5 rounded-md transition-colors text-gray-400 hover:text-gray-200 ml-0.5"
-                    >
-                        <Columns2 className="w-3.5 h-3.5" />
-                    </button>
-                )}
             </div>
         </div>
             {showChangelog && <ChangelogModal onClose={() => setShowChangelog(false)} />}
 
             {/* Report Issue modal */}
             {showIssueForm && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+                    onClick={() => { setShowIssueForm(false); }}
+                >
                     <div
-                        className="w-full max-w-md rounded-lg p-5 shadow-xl"
+                        className="w-full max-w-md rounded-2xl p-5 shadow-[0_24px_70px_rgba(0,0,0,0.75)]"
                         style={{
-                            background: "var(--editor-sidebar-bg, #252526)",
-                            border: "1px solid var(--editor-border, #3c3c3c)",
-                            color: "var(--editor-fg, #d4d4d4)",
+                            background: "var(--editor-sidebar-bg, #0b0c10)",
+                            border: "1px solid var(--editor-border, rgba(255,255,255,0.08))",
+                            color: "var(--editor-fg, #e4e4e7)",
                         }}
+                        onClick={(e) => e.stopPropagation()}
                     >
-                        <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
-                            <Bug className="w-4 h-4" /> Report an Issue
+                        <h3 className="text-sm font-semibold mb-1 flex items-center gap-2">
+                            <Bug className="w-4 h-4 text-rose-400" /> Report an Issue
                         </h3>
+                        <p className="text-[11px] opacity-55 mb-3">Opens a prefilled issue on GitHub</p>
                         <input
                             type="text"
                             placeholder="Issue title"
                             value={issueTitle}
                             onChange={(e) => setIssueTitle(e.target.value)}
-                            className="w-full mb-2 px-3 py-1.5 rounded text-[12px] outline-none"
+                            className="w-full mb-2.5 px-3 py-2 rounded-xl text-[12px] outline-none"
                             style={{
-                                background: "var(--editor-input-bg, #3c3c3c)",
-                                border: "1px solid var(--editor-border, #555)",
-                                color: "var(--editor-fg, #d4d4d4)",
+                                background: "var(--editor-input-bg, #0f1014)",
+                                border: "1px solid var(--editor-border, rgba(255,255,255,0.08))",
+                                color: "var(--editor-fg, #e4e4e7)",
                             }}
                             autoFocus
                         />
@@ -273,21 +307,21 @@ function EditorToolbarInner({
                             value={issueBody}
                             onChange={(e) => setIssueBody(e.target.value)}
                             rows={5}
-                            className="w-full mb-3 px-3 py-1.5 rounded text-[12px] outline-none resize-none"
+                            className="w-full mb-4 px-3 py-2 rounded-xl text-[12px] outline-none resize-none"
                             style={{
-                                background: "var(--editor-input-bg, #3c3c3c)",
-                                border: "1px solid var(--editor-border, #555)",
-                                color: "var(--editor-fg, #d4d4d4)",
+                                background: "var(--editor-input-bg, #0f1014)",
+                                border: "1px solid var(--editor-border, rgba(255,255,255,0.08))",
+                                color: "var(--editor-fg, #e4e4e7)",
                             }}
                         />
                         <div className="flex justify-end gap-2">
                             <button
                                 onClick={() => { setShowIssueForm(false); setIssueTitle(""); setIssueBody(""); }}
-                                className="px-3 py-1.5 rounded text-[11px] font-medium transition-colors"
+                                className="px-3.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors"
                                 style={{
-                                    background: "var(--editor-hover-bg, #2d2d2d)",
-                                    color: "var(--editor-fg, #999)",
-                                    border: "1px solid var(--editor-border, #3c3c3c)",
+                                    background: "var(--editor-hover-bg, rgba(255,255,255,0.05))",
+                                    color: "var(--editor-fg, #a1a1aa)",
+                                    border: "1px solid var(--editor-border, rgba(255,255,255,0.08))",
                                 }}
                             >
                                 Cancel
@@ -295,7 +329,8 @@ function EditorToolbarInner({
                             <button
                                 onClick={handleSubmitIssue}
                                 disabled={!issueTitle.trim()}
-                                className="px-3 py-1.5 rounded text-[11px] font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed bg-blue-600 text-white hover:bg-blue-700"
+                                className="px-4 py-1.5 rounded-lg text-[11px] font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed text-white"
+                                style={{ background: "var(--editor-accent, #10b981)" }}
                             >
                                 Submit on GitHub
                             </button>

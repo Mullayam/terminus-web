@@ -104,10 +104,11 @@ function ThemePickerInner({ themeId, open, onToggle, onSelect }: ThemePickerProp
                 ref={btnRef}
                 onClick={onToggle}
                 title="Change theme"
-                className="p-1.5 rounded-md transition-colors"
+                className="p-1.5 rounded-lg transition-colors"
                 style={{
-                    color: open ? "#d4d4d4" : "#808080",
-                    background: open ? "#3c3c3c" : "transparent",
+                    color: "var(--editor-fg, #e4e4e7)",
+                    opacity: open ? 1 : 0.72,
+                    background: open ? "var(--editor-hover-bg, rgba(255,255,255,0.08))" : "transparent",
                 }}
             >
                 <Palette className="w-3.5 h-3.5" />
@@ -115,38 +116,53 @@ function ThemePickerInner({ themeId, open, onToggle, onSelect }: ThemePickerProp
 
             {open && (() => {
                 const btnRect = btnRef.current?.getBoundingClientRect();
-                const dropdownTop = btnRect ? btnRect.bottom + 4 : 40;
+                const dropdownTop = btnRect ? btnRect.bottom + 6 : 44;
                 const dropdownRight = btnRect ? window.innerWidth - btnRect.right : 8;
                 return (
                     <div
-                        className="fixed z-[9999] w-64 rounded-lg shadow-2xl shadow-black/50 bg-[#252526] border border-[#3c3c3c] flex flex-col"
-                        style={{ top: dropdownTop, right: dropdownRight, maxHeight: "min(420px, 70vh)" }}
+                        className="fixed z-[9999] w-68 rounded-xl shadow-[0_18px_50px_rgba(0,0,0,0.65)] backdrop-blur-xl flex flex-col"
+                        style={{
+                            top: dropdownTop,
+                            right: dropdownRight,
+                            maxHeight: "min(420px, 70vh)",
+                            background: "var(--editor-sidebar-bg, #0b0c10)",
+                            border: "1px solid var(--editor-border, rgba(255,255,255,0.08))",
+                            color: "var(--editor-fg, #e4e4e7)",
+                        }}
                     >
                         {/* Search */}
-                        <div className="px-2 pt-2 pb-1 shrink-0">
-                            <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-[#3c3c3c] border border-[#505050]">
-                                <Search className="w-3 h-3 text-gray-400 shrink-0" />
+                        <div className="px-2.5 pt-2.5 pb-1.5 shrink-0">
+                            <div
+                                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg"
+                                style={{
+                                    background: "var(--editor-input-bg, #0f1014)",
+                                    border: "1px solid var(--editor-border, rgba(255,255,255,0.08))",
+                                }}
+                            >
+                                <Search className="w-3 h-3 opacity-55 shrink-0" />
                                 <input
                                     autoFocus
                                     type="text"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Search themes…"
-                                    className="bg-transparent text-[12px] text-gray-200 placeholder-gray-500 outline-none w-full"
+                                    className="bg-transparent text-[12px] outline-none w-full"
+                                    style={{ color: "var(--editor-fg, #e4e4e7)" }}
                                 />
                             </div>
                         </div>
 
                         {/* Category tabs */}
-                        <div className="flex items-center gap-0.5 px-2 pb-1 shrink-0">
+                        <div className="flex items-center gap-1 px-2.5 pb-1.5 shrink-0">
                             {(["all", "dark", "light"] as const).map((cat) => (
                                 <button
                                     key={cat}
                                     onClick={() => setCategory(cat)}
-                                    className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] transition-colors"
+                                    className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors"
                                     style={{
-                                        background: category === cat ? "#3c3c3c" : "transparent",
-                                        color: category === cat ? "#d4d4d4" : "#808080",
+                                        background: category === cat ? "var(--editor-hover-bg, rgba(255,255,255,0.08))" : "transparent",
+                                        color: "var(--editor-fg, #d4d4d8)",
+                                        opacity: category === cat ? 1 : 0.6,
                                     }}
                                 >
                                     {cat === "dark" && <Moon className="w-2.5 h-2.5" />}
@@ -154,13 +170,13 @@ function ThemePickerInner({ themeId, open, onToggle, onSelect }: ThemePickerProp
                                     {cat.charAt(0).toUpperCase() + cat.slice(1)}
                                 </button>
                             ))}
-                            <span className="ml-auto text-[10px] text-gray-500">{filtered.length}</span>
+                            <span className="ml-auto text-[10px] opacity-55 font-mono">{filtered.length}</span>
                         </div>
 
                         {/* Theme list */}
                         <div className="overflow-y-auto flex-1 px-1.5 pb-1.5">
                             {filtered.length === 0 ? (
-                                <p className="text-center text-[11px] text-gray-500 py-4">No themes found</p>
+                                <p className="text-center text-[11px] opacity-55 py-4">No themes found</p>
                             ) : (
                                 filtered.map((t) => {
                                     const isActive = t.id === themeId;
@@ -168,19 +184,20 @@ function ThemePickerInner({ themeId, open, onToggle, onSelect }: ThemePickerProp
                                         <button
                                             key={t.id}
                                             onClick={() => onSelect(t.id)}
-                                            className="w-full flex items-center gap-2 px-2 py-1 rounded-md text-[12px] transition-colors"
+                                            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[12px] transition-colors"
                                             style={{
-                                                color: isActive ? "#d4d4d4" : "#808080",
-                                                background: isActive ? "#3c3c3c" : "transparent",
+                                                color: "var(--editor-fg, #e4e4e7)",
+                                                opacity: isActive ? 1 : 0.72,
+                                                background: isActive ? "var(--editor-hover-bg, rgba(255,255,255,0.08))" : "transparent",
                                             }}
                                             onMouseEnter={(e) => {
-                                                e.currentTarget.style.background = "#3c3c3c";
-                                                e.currentTarget.style.color = "#d4d4d4";
+                                                e.currentTarget.style.background = "var(--editor-hover-bg, rgba(255,255,255,0.08))";
+                                                e.currentTarget.style.opacity = "1";
                                             }}
                                             onMouseLeave={(e) => {
                                                 if (!isActive) {
                                                     e.currentTarget.style.background = "transparent";
-                                                    e.currentTarget.style.color = "#808080";
+                                                    e.currentTarget.style.opacity = "0.72";
                                                 }
                                             }}
                                         >
@@ -188,14 +205,14 @@ function ThemePickerInner({ themeId, open, onToggle, onSelect }: ThemePickerProp
                                                 {t.displayColors.map((c, i) => (
                                                     <span
                                                         key={i}
-                                                        className="w-2.5 h-2.5 rounded-full border border-black/20"
+                                                        className="w-2.5 h-2.5 rounded-full border border-white/15"
                                                         style={{ background: c }}
                                                     />
                                                 ))}
                                             </span>
                                             <span className="flex-1 text-left truncate">{t.name}</span>
                                             {isActive && (
-                                                <Check className="w-3.5 h-3.5 shrink-0 text-blue-400" />
+                                                <Check className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--editor-accent, #10b981)" }} />
                                             )}
                                         </button>
                                     );

@@ -47,22 +47,22 @@ interface EditorTabBarProps {
 /* ── Shared styles ───────────────────────────────────────── */
 
 const menuContentStyle: React.CSSProperties = {
-    background: "var(--editor-sidebar-bg, #252526)",
-    border: "1px solid var(--editor-border, #3c3c3c)",
-    color: "var(--editor-fg, #cccccc)",
-    minWidth: 180,
+    background: "var(--editor-sidebar-bg, #0b0c10)",
+    border: "1px solid var(--editor-border, rgba(255,255,255,0.08))",
+    color: "var(--editor-fg, #e4e4e7)",
+    minWidth: 196,
     zIndex: 100,
-    boxShadow: "0 6px 24px rgba(0,0,0,0.4)",
+    boxShadow: "0 18px 50px rgba(0,0,0,0.65)",
 };
 
 const menuItemClass =
-    "flex items-center gap-2 px-2.5 py-1.5 text-[12px] cursor-pointer rounded-sm outline-none " +
+    "flex items-center gap-2 px-2.5 py-1.5 text-[12px] cursor-pointer rounded-lg outline-none " +
     "transition-colors duration-75 " +
-    "focus:bg-[var(--editor-hover-bg,#37373d)] focus:text-[var(--editor-fg,#ffffff)] " +
-    "data-[disabled]:opacity-40 data-[disabled]:pointer-events-none";
+    "focus:bg-[var(--editor-hover-bg,rgba(255,255,255,0.08))] focus:text-[var(--editor-fg,#ffffff)] " +
+    "data-[disabled]:opacity-35 data-[disabled]:pointer-events-none";
 
 const separatorStyle: React.CSSProperties = {
-    background: "var(--editor-border, #3c3c3c)",
+    background: "var(--editor-border, rgba(255,255,255,0.06))",
 };
 
 function EditorTabBarInner({
@@ -84,8 +84,8 @@ function EditorTabBarInner({
         <div
             className="flex items-center shrink-0 overflow-x-auto tab-bar-scroll"
             style={{
-                background: "var(--editor-sidebar-bg, #252526)",
-                borderBottom: "1px solid var(--editor-border, #3c3c3c)",
+                background: "var(--editor-sidebar-bg, #0f1014)",
+                borderBottom: "1px solid var(--editor-border, rgba(255,255,255,0.07))",
             }}
         >
             {tabIds.map((tid) => {
@@ -97,30 +97,35 @@ function EditorTabBarInner({
                     <ContextMenu key={tid}>
                         <ContextMenuTrigger asChild>
                             <div
-                                className={`group/tab flex items-center gap-1.5 px-3 py-1 cursor-pointer text-[12px] shrink-0 transition-colors ${
-                                    isActive
-                                        ? "text-gray-200"
-                                        : "text-gray-500 hover:text-gray-300"
-                                }`}
+                                className="group/tab relative flex items-center gap-1.5 px-3 py-1.5 cursor-pointer text-[12px] shrink-0 transition-colors"
                                 style={{
-                                    background: isActive ? "var(--editor-bg, #1e1e1e)" : "transparent",
-                                    borderRight: "1px solid var(--editor-border, #3c3c3c)",
+                                    background: isActive ? "var(--editor-bg, #090a0d)" : "transparent",
+                                    color: isActive ? "var(--editor-fg, #f4f4f5)" : "var(--editor-fg, #71717a)",
+                                    opacity: isActive ? 1 : 0.72,
+                                    borderRight: "1px solid var(--editor-border, rgba(255,255,255,0.06))",
+                                    boxShadow: isActive ? "inset 0 -2px 0 var(--editor-accent, #10b981)" : undefined,
                                 }}
                                 onClick={() => onSwitch(groupId, tid)}
                                 onMouseEnter={(e) => {
-                                    if (!isActive) e.currentTarget.style.background = "var(--editor-hover-bg, #2a2d2e)";
+                                    if (!isActive) {
+                                        e.currentTarget.style.background = "var(--editor-hover-bg, rgba(255,255,255,0.04))";
+                                        e.currentTarget.style.opacity = "0.95";
+                                    }
                                 }}
                                 onMouseLeave={(e) => {
-                                    if (!isActive) e.currentTarget.style.background = "transparent";
+                                    if (!isActive) {
+                                        e.currentTarget.style.background = "transparent";
+                                        e.currentTarget.style.opacity = "0.72";
+                                    }
                                 }}
                             >
                                 <FileIcon name={tab.fileName} isDirectory={false} size={14} />
-                                <span className="truncate max-w-[120px]">{tab.fileName}</span>
+                                <span className="truncate max-w-[140px] font-medium">{tab.fileName}</span>
                                 {tab.modified && (
-                                    <span className="w-1.5 h-1.5 rounded-full bg-orange-400 shrink-0" />
+                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" title="Modified" />
                                 )}
                                 {tab.loading && (
-                                    <Loader2 className="w-3 h-3 animate-spin shrink-0 text-blue-400" />
+                                    <Loader2 className="w-3 h-3 animate-spin shrink-0 text-emerald-400" />
                                 )}
                                 {!isPinned && (
                                     <button
@@ -128,7 +133,7 @@ function EditorTabBarInner({
                                             e.stopPropagation();
                                             onClose(tid);
                                         }}
-                                        className="ml-1 p-0.5 rounded opacity-0 group-hover/tab:opacity-100 hover:bg-[#3c3c3c] transition-all"
+                                        className="ml-1 p-0.5 rounded-md opacity-0 group-hover/tab:opacity-100 hover:bg-white/10 transition-all"
                                         title="Close"
                                     >
                                         <XIcon className="w-3 h-3" />
@@ -138,7 +143,7 @@ function EditorTabBarInner({
                         </ContextMenuTrigger>
 
                         <ContextMenuContent
-                            className="rounded-md p-1 backdrop-blur-sm"
+                            className="rounded-xl p-1.5 backdrop-blur-xl"
                             style={menuContentStyle}
                         >
                             {/* Close */}

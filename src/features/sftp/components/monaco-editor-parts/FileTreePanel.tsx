@@ -61,14 +61,16 @@ function FileTreePanelInner({
             >
                 {treeCollapsed ? (
                     <div
-                        className="flex items-start justify-center h-full pt-2"
-                        style={{ background: "var(--editor-sidebar-bg, #252526)" }}
-                    >                        <button
+                        className="flex items-start justify-center h-full pt-2.5"
+                        style={{ background: "var(--editor-sidebar-bg, #0f1014)" }}
+                    >
+                        <button
                             onClick={() => panelRef.current?.expand()}
-                            className="p-1 rounded-md hover:bg-[#37373d] transition-colors"
+                            className="p-1.5 rounded-lg hover:bg-white/[0.08] transition-colors"
+                            style={{ color: "var(--editor-fg, #a1a1aa)" }}
                             title="Show Explorer"
                         >
-                            <FolderTree className="h-4 w-4 text-gray-500" />
+                            <FolderTree className="h-4 w-4 opacity-75" />
                         </button>
                     </div>
                 ) : (

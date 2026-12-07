@@ -949,15 +949,15 @@ export default function FileEditorMonacoPage() {
     /* ── Error state ────────────────────────────────────────── */
     if (error && initialContent === null) {
         return (
-            <div className="flex items-center justify-center h-screen" style={{ background: "var(--editor-bg, #1e1e1e)" }}>
-                <div className="text-center space-y-3">
-                    <p className="text-sm text-red-400">{error}</p>
-                    <p className="text-xs text-gray-500">
+            <div className="flex items-center justify-center h-screen" style={{ background: "var(--editor-bg, #090a0d)" }}>
+                <div className="text-center space-y-3 rounded-2xl border border-white/[0.08] bg-[#0f1014] px-6 py-5 shadow-2xl">
+                    <p className="text-sm text-rose-400 font-medium">{error}</p>
+                    <p className="text-xs text-zinc-500">
                         Check the URL parameters and try again.
                     </p>
                     <button
                         onClick={fetchContent}
-                        className="inline-flex items-center gap-1.5 text-xs text-blue-400 transition-colors mt-2"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-colors mt-1"
                     >
                         <RefreshCw className="w-3.5 h-3.5" /> Retry
                     </button>
@@ -969,10 +969,10 @@ export default function FileEditorMonacoPage() {
     /* ── Loading state ──────────────────────────────────────── */
     if (loading) {
         return (
-            <div className="flex items-center justify-center h-screen" style={{ background: "var(--editor-bg, #1e1e1e)" }}>
+            <div className="flex items-center justify-center h-screen" style={{ background: "var(--editor-bg, #090a0d)" }}>
                 <div className="flex flex-col items-center gap-3">
-                    <Loader2 className="w-6 h-6 animate-spin text-blue-400" />
-                    <span className="text-sm" style={{ color: "var(--editor-fg, #d4d4d4)" }}>Loading {fileName}…</span>
+                    <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
+                    <span className="text-sm font-medium" style={{ color: "var(--editor-fg, #e4e4e7)" }}>Loading {fileName}…</span>
                 </div>
             </div>
         );
@@ -980,7 +980,7 @@ export default function FileEditorMonacoPage() {
 
     /* ── Main render ────────────────────────────────────────── */
     return (
-        <div className="h-screen w-full overflow-hidden flex flex-col editor-themed-scroll" style={{ background: "var(--editor-bg, #1e1e1e)", color: "var(--editor-fg, #d4d4d4)" }}>
+        <div className="h-screen w-full overflow-hidden flex flex-col editor-themed-scroll" style={{ background: "var(--editor-bg, #090a0d)", color: "var(--editor-fg, #e4e4e7)" }}>
 
             {/* Toolbar (memoized) */}
             <EditorToolbar
@@ -1213,19 +1213,19 @@ export default function FileEditorMonacoPage() {
 
             {/* Reload confirmation dialog */}
             <AlertDialog open={reloadConfirmOpen} onOpenChange={setReloadConfirmOpen}>
-                <AlertDialogContent>
+                <AlertDialogContent className="bg-[#0b0c10]/95 backdrop-blur-xl border border-white/[0.08] rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.75)] text-zinc-100">
                     <AlertDialogHeader>
                         <AlertDialogTitle>Reload file from server?</AlertDialogTitle>
-                        <AlertDialogDescription>
+                        <AlertDialogDescription className="text-zinc-400">
                             You have unsaved changes. Reloading will discard all local edits and
                             replace the content with the latest version from the server.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>No, keep my changes</AlertDialogCancel>
+                        <AlertDialogCancel className="bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:bg-white/[0.08] hover:text-white">No, keep my changes</AlertDialogCancel>
                         <AlertDialogAction
                             onClick={confirmReload}
-                            className="bg-red-600 text-white hover:bg-red-700"
+                            className="bg-rose-600 text-white hover:bg-rose-500"
                         >
                             Yes, reload
                         </AlertDialogAction>

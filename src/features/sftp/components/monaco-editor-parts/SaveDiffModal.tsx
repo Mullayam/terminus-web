@@ -41,18 +41,18 @@ const SaveDiffModal: React.FC<SaveDiffModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel(); }}
     >
-      <div className="flex h-[80vh] w-[92vw] max-w-6xl flex-col overflow-hidden rounded-xl border border-white/10 bg-[var(--editor-bg,#1e1e1e)] shadow-2xl">
+      <div className="flex h-[82vh] w-[92vw] max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[var(--editor-bg,#0b0c10)] shadow-[0_24px_70px_rgba(0,0,0,0.75)]">
         {/* Header */}
-        <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
-          <GitCompare className="h-4 w-4 text-blue-400" />
+        <div className="flex items-center gap-2.5 border-b border-white/[0.06] px-4 py-3 bg-[var(--editor-sidebar-bg,#0f1014)]">
+          <GitCompare className="h-4 w-4 text-emerald-400" />
           <div className="flex-1 min-w-0">
-            <div className="text-sm font-medium text-white/90 truncate">Review changes — {fileName}</div>
-            <div className="text-[11px] text-white/40">Left: current remote file · Right: your changes</div>
+            <div className="text-sm font-semibold text-zinc-100 truncate">Review changes — {fileName}</div>
+            <div className="text-[11px] text-zinc-400">Left: current remote file · Right: your changes</div>
           </div>
-          <button onClick={onCancel} title="Cancel (Esc)" className="rounded p-1 text-white/60 hover:bg-white/10 hover:text-white/90">
+          <button onClick={onCancel} title="Cancel (Esc)" className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/[0.08] hover:text-zinc-100 transition-colors">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -63,22 +63,22 @@ const SaveDiffModal: React.FC<SaveDiffModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center gap-3 border-t border-white/10 px-4 py-3">
-          <label className="flex items-center gap-2 text-xs text-white/60 select-none cursor-pointer">
-            <input type="checkbox" checked={dontAsk} onChange={(e) => setDontAsk(e.target.checked)} className="accent-blue-500" />
+        <div className="flex items-center gap-3 border-t border-white/[0.06] px-4 py-3 bg-[var(--editor-sidebar-bg,#0f1014)]">
+          <label className="flex items-center gap-2 text-xs text-zinc-400 select-none cursor-pointer">
+            <input type="checkbox" checked={dontAsk} onChange={(e) => setDontAsk(e.target.checked)} className="accent-emerald-500" />
             Don&apos;t ask again this session
           </label>
           <div className="flex-1" />
           <button
             onClick={onCancel}
-            className="rounded-md border border-white/15 px-3 py-1.5 text-xs text-white/80 hover:bg-white/10"
+            className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.08] transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={confirm}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-emerald-500 disabled:opacity-60 transition-colors"
           >
             <Save className="h-3.5 w-3.5" />
             {saving ? "Saving…" : "Save changes"}

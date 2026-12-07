@@ -57,24 +57,32 @@ interface ShortcutsModalProps {
 function ShortcutsModalInner({ onClose }: ShortcutsModalProps) {
     return (
         <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4"
             onClick={onClose}
         >
             <div
-                className="rounded-xl shadow-2xl shadow-black/50 w-[560px] max-w-[90vw] max-h-[80vh] overflow-hidden flex flex-col bg-[#252526] border border-[#3c3c3c]"
+                className="rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.75)] w-[580px] max-w-[92vw] max-h-[82vh] overflow-hidden flex flex-col"
+                style={{
+                    background: "var(--editor-sidebar-bg, #0b0c10)",
+                    border: "1px solid var(--editor-border, rgba(255,255,255,0.08))",
+                    color: "var(--editor-fg, #e4e4e7)",
+                }}
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
-                <div className="flex items-center justify-between px-5 py-3 border-b border-[#3c3c3c]">
-                    <div className="flex items-center gap-2">
-                        <Info className="w-4 h-4 text-blue-400" />
-                        <span className="text-[14px] font-semibold text-gray-200">
+                <div
+                    className="flex items-center justify-between px-5 py-3.5"
+                    style={{ borderBottom: "1px solid var(--editor-border, rgba(255,255,255,0.06))" }}
+                >
+                    <div className="flex items-center gap-2.5">
+                        <Info className="w-4 h-4" style={{ color: "var(--editor-accent, #10b981)" }} />
+                        <span className="text-[14px] font-semibold">
                             Keyboard Shortcuts
                         </span>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-1 rounded-md text-gray-400 hover:text-gray-200 hover:bg-[#3c3c3c] transition-colors"
+                        className="p-1 rounded-lg opacity-70 hover:opacity-100 hover:bg-white/[0.06] transition-all"
                     >
                         <X className="w-4 h-4" />
                     </button>
@@ -84,26 +92,32 @@ function ShortcutsModalInner({ onClose }: ShortcutsModalProps) {
                 <div className="overflow-y-auto p-5 space-y-5">
                     {SHORTCUT_GROUPS.map((group) => (
                         <div key={group.title}>
-                            <h3 className="text-[12px] font-semibold uppercase tracking-wider mb-2 text-blue-400">
+                            <h3 className="text-[11px] font-semibold uppercase tracking-wider mb-2" style={{ color: "var(--editor-accent, #10b981)" }}>
                                 {group.title}
                             </h3>
                             <div className="space-y-1">
                                 {group.items.map((item) => (
                                     <div
                                         key={item.keys}
-                                        className="flex items-center justify-between py-1.5 px-2 rounded-md hover:bg-[#1e1e1e] transition-colors"
+                                        className="flex items-center justify-between py-1.5 px-2.5 rounded-lg hover:bg-white/[0.04] transition-colors"
                                     >
-                                        <span className="text-[13px] text-gray-200">
+                                        <span className="text-[13px] opacity-90">
                                             {item.desc}
                                         </span>
                                         <div className="flex items-center gap-1">
                                             {item.keys.split("+").map((key, ki) => (
                                                 <span key={ki}>
-                                                    <kbd className="px-1.5 py-0.5 rounded text-[11px] font-mono shadow-sm bg-[#1e1e1e] border border-[#3c3c3c] text-gray-200">
+                                                    <kbd
+                                                        className="px-1.5 py-0.5 rounded-md text-[11px] font-mono shadow-sm"
+                                                        style={{
+                                                            background: "var(--editor-bg, #090a0d)",
+                                                            border: "1px solid var(--editor-border, rgba(255,255,255,0.08))",
+                                                        }}
+                                                    >
                                                         {key.trim()}
                                                     </kbd>
                                                     {ki < item.keys.split("+").length - 1 && (
-                                                        <span className="text-[10px] mx-0.5 text-gray-500">
+                                                        <span className="text-[10px] mx-0.5 opacity-50">
                                                             +
                                                         </span>
                                                     )}
@@ -117,11 +131,11 @@ function ShortcutsModalInner({ onClose }: ShortcutsModalProps) {
                     ))}
 
                     {/* Tips section */}
-                    <div className="pt-4 border-t border-[#3c3c3c]">
-                        <h3 className="text-[12px] font-semibold uppercase tracking-wider mb-2 text-green-400">
+                    <div className="pt-4" style={{ borderTop: "1px solid var(--editor-border, rgba(255,255,255,0.06))" }}>
+                        <h3 className="text-[11px] font-semibold uppercase tracking-wider mb-2 text-emerald-400">
                             Tips
                         </h3>
-                        <ul className="space-y-1.5 text-[12px] text-gray-300">
+                        <ul className="space-y-1.5 text-[12px] opacity-80">
                             <li className="flex items-start gap-2">
                                 <span className="mt-0.5 text-blue-400">•</span>
                                 Ctrl+F opens Monaco's built-in find with regex, case-sensitive, and
@@ -152,10 +166,11 @@ function ShortcutsModalInner({ onClose }: ShortcutsModalProps) {
                 </div>
 
                 {/* Footer */}
-                <div className="px-5 py-2.5 flex justify-end border-t border-[#3c3c3c]">
+                <div className="px-5 py-3 flex justify-end" style={{ borderTop: "1px solid var(--editor-border, rgba(255,255,255,0.06))" }}>
                     <button
                         onClick={onClose}
-                        className="text-[12px] px-4 py-1.5 rounded-md font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+                        className="text-[12px] px-4 py-1.5 rounded-lg font-medium text-white transition-colors"
+                        style={{ background: "var(--editor-accent, #10b981)" }}
                     >
                         Got it
                     </button>

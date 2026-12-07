@@ -39,74 +39,76 @@ export function FilePermissions({ data }: { data: SFTP_FILES_LIST }) {
   
 
   return (
-    <div className="p-4 animate-in fade-in duration-200">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-semibold">{
-            data.type === "d" ? "Folder" : "File"
-          } Permissions</h2>
-         
+    <div className="p-2 animate-in fade-in duration-200 space-y-5">
+      <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+        <div>
+          <h2 className="text-base font-semibold text-zinc-100">
+            {data.type === "d" ? "Folder" : "File"} Permissions
+          </h2>
+          <p className="text-[11px] font-mono text-zinc-500 mt-0.5 truncate">{data.name}</p>
+        </div>
+        <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white/[0.05] border border-white/[0.08] text-emerald-300">
+          {data.rights?.user}{data.rights?.group}{data.rights?.other}
+        </span>
+      </div>
+
+      <div className="space-y-4">
+        <div className="rounded-xl bg-[#0f1014] border border-white/[0.07] p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-3">File Access Matrix</div>
+          <table className="w-full">
+            <thead>
+              <tr className="text-left text-[11px] text-zinc-500 uppercase tracking-wider">
+                <th className="pb-2 w-1/3">Scope</th>
+                <th className="pb-2 text-center">Read</th>
+                <th className="pb-2 text-center">Write</th>
+                <th className="pb-2 text-center">Execute</th>
+              </tr>
+            </thead>
+            <tbody className="text-xs text-zinc-300 divide-y divide-white/[0.05]">
+              <tr>
+                <td className="py-2.5 font-medium">Owner</td>
+                <td className="text-center"><input type="checkbox" {...register('owner.read')} className="h-3.5 w-3.5 rounded bg-[#16181f] border-white/20 accent-emerald-500" /></td>
+                <td className="text-center"><input type="checkbox" {...register('owner.write')} className="h-3.5 w-3.5 rounded bg-[#16181f] border-white/20 accent-emerald-500" /></td>
+                <td className="text-center"><input type="checkbox" {...register('owner.execute')} className="h-3.5 w-3.5 rounded bg-[#16181f] border-white/20 accent-emerald-500" /></td>
+              </tr>
+              <tr>
+                <td className="py-2.5 font-medium">Groups</td>
+                <td className="text-center"><input type="checkbox" {...register('groups.read')} className="h-3.5 w-3.5 rounded bg-[#16181f] border-white/20 accent-emerald-500" /></td>
+                <td className="text-center"><input type="checkbox" {...register('groups.write')} className="h-3.5 w-3.5 rounded bg-[#16181f] border-white/20 accent-emerald-500" /></td>
+                <td className="text-center"><input type="checkbox" {...register('groups.execute')} className="h-3.5 w-3.5 rounded bg-[#16181f] border-white/20 accent-emerald-500" /></td>
+              </tr>
+              <tr>
+                <td className="py-2.5 font-medium">Others</td>
+                <td className="text-center"><input type="checkbox" {...register('others.read')} className="h-3.5 w-3.5 rounded bg-[#16181f] border-white/20 accent-emerald-500" /></td>
+                <td className="text-center"><input type="checkbox" {...register('others.write')} className="h-3.5 w-3.5 rounded bg-[#16181f] border-white/20 accent-emerald-500" /></td>
+                <td className="text-center"><input type="checkbox" {...register('others.execute')} className="h-3.5 w-3.5 rounded bg-[#16181f] border-white/20 accent-emerald-500" /></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
-        <div className="mb-6">             
-
-            <div className="space-y-4">
-              <div>
-                <div className="text-sm font-medium mb-2">File Access</div>
-                <table className="w-full">
-                  <thead>
-                    <tr className="text-left text-sm text-gray-400">
-                      <th className="pb-2 w-1/4"></th>
-                      <th className="pb-2">Read</th>
-                      <th className="pb-2">Write</th>
-                      <th className="pb-2">Execute</th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-sm">
-                    <tr>
-                      <td className="py-2">Owner</td>
-                      <td><input type="checkbox" {...register('owner.read')} className="rounded bg-gray-700 border-gray-600" /></td>
-                      <td><input type="checkbox" {...register('owner.write')} className="rounded bg-gray-700 border-gray-600" /></td>
-                      <td><input type="checkbox" {...register('owner.execute')} className="rounded bg-gray-700 border-gray-600" /></td>
-                    </tr>
-                    <tr>
-                      <td className="py-2">Groups</td>
-                      <td><input type="checkbox" {...register('groups.read')} className="rounded bg-gray-700 border-gray-600" /></td>
-                      <td><input type="checkbox" {...register('groups.write')} className="rounded bg-gray-700 border-gray-600" /></td>
-                      <td><input type="checkbox" {...register('groups.execute')} className="rounded bg-gray-700 border-gray-600" /></td>
-                    </tr>
-                    <tr>
-                      <td className="py-2">Others</td>
-                      <td><input type="checkbox" {...register('others.read')} className="rounded bg-gray-700 border-gray-600" /></td>
-                      <td><input type="checkbox" {...register('others.write')} className="rounded bg-gray-700 border-gray-600" /></td>
-                      <td><input type="checkbox" {...register('others.execute')} className="rounded bg-gray-700 border-gray-600" /></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div>
-                <div className="text-sm font-medium mb-2">Ownership</div>
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-sm text-gray-400 mb-1">User</label>
-                    <input
-                      type="text"
-                      {...register('user')}
-                      className="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-gray-400 mb-1">Group</label>
-                    <input
-                      type="text"
-                      {...register('group')}
-                      className="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-sm"
-                    />
-                  </div>
-                </div>
-              </div>
+        <div className="rounded-xl bg-[#0f1014] border border-white/[0.07] p-4 space-y-3">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Ownership</div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] text-zinc-500 mb-1">User / UID</label>
+              <input
+                type="text"
+                {...register('user')}
+                className="w-full bg-[#090a0d] border border-white/[0.08] rounded-lg px-3 py-2 text-xs font-mono text-zinc-200 outline-none focus:border-emerald-500/50"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] text-zinc-500 mb-1">Group / GID</label>
+              <input
+                type="text"
+                {...register('group')}
+                className="w-full bg-[#090a0d] border border-white/[0.08] rounded-lg px-3 py-2 text-xs font-mono text-zinc-200 outline-none focus:border-emerald-500/50"
+              />
             </div>
           </div>
+        </div>
+      </div>
     </div>
   );
 }
