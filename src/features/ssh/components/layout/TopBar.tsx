@@ -162,185 +162,283 @@ export const TopBar = memo(function TopBar({
   /** Open the host dialog for a fresh connection */
   const handleNewSession = () => setOpen(true);
   return (
-    <div className="flex flex-col border-b border-white/[0.07] shrink-0" style={{ backgroundColor: `${colors.background}ee` }}>
+    <div
+      className="flex flex-col border-b shrink-0 transition-colors"
+      style={{
+        backgroundColor: `${colors.background}f2`,
+        borderBottomColor: `${colors.foreground}16`,
+        color: colors.foreground,
+      }}
+    >
       <div className="h-11 flex items-center justify-between px-3 gap-2">
         <div className="flex-1 flex items-center gap-1.5 min-w-0">
           <Button
             variant="ghost"
             size="icon"
-            className="h-7 w-7 rounded-lg hover:bg-white/[0.06]"
+            className="h-7 w-7 rounded-lg transition-colors"
+            style={{ color: `${colors.foreground}99` }}
             onClick={clearActiveTab}
             title="SSH Hosts Grid"
           >
-            <Home className="h-3.5 w-3.5 text-zinc-400" />
+            <Home className="h-3.5 w-3.5" />
           </Button>
           <WorkspacesMenu />
-          <div className="h-4 w-px bg-white/[0.08] mx-1" />
+          <div className="h-4 w-px mx-1" style={{ backgroundColor: `${colors.foreground}18` }} />
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             {tabs.map((tab) => {
               const tabSession = sessions[tab.sessionId];
               const isCurrent = tab.id === (activeTabId || "");
               const filesOpen = !!filesTabs[tab.sessionId];
               const showingFiles = isCurrent && views[tab.sessionId] === 'SFTP';
-              // The SSH tab is highlighted only while its terminal is showing.
               const isActive = isCurrent && !showingFiles;
               const isSplit = tab.id === splitTabId && splitMode !== 'none';
-              // Background output arrived while this tab was not visible.
               const hasActivity = !!sessionActivity[tab.sessionId] && !isCurrent && !isSplit;
               const tabTheme = XtermTheme[sessionThemes[tab.sessionId] || 'custom'] || XtermTheme.custom;
               const activityColor = (tabTheme as any).brightYellow || (tabTheme as any).yellow || '#f59e0b';
+              const tabAccent = tabTheme.green || colors.green || '#22c55e';
+              const tabSftpAccent = tabTheme.cyan || tabTheme.blue || colors.cyan || '#38bdf8';
+
               return (
-              <Fragment key={tab.id}>
-              <ContextMenu modal>
-                <ContextMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => { setActiveTab(tab.id); setView(tab.sessionId, 'Terminal'); }}
-                    title={`${tab.title} — terminal`}
-                    className={cn(
-                      "px-2.5 h-7 rounded-lg text-xs font-medium transition-all shrink-0 border",
-                      isActive
-                        ? "border-emerald-500/30 bg-emerald-500/12 text-emerald-400 shadow-[0_0_14px_-6px_rgba(16,185,129,0.5)]"
-                        : isSplit
-                          ? "text-sky-400 bg-sky-500/10 border-sky-500/30"
-                          : hasActivity
-                            ? "border-transparent hover:opacity-90"
-                            : "border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.05]"
-                    )}
-                    style={hasActivity ? { color: activityColor, backgroundColor: `${activityColor}1a` } : undefined}
-                  >
-                    {tabSession?.status === 'connected' && (
-                      hasActivity ? (
-                        <span className="relative flex size-2 mr-1.5 shrink-0">
+                <Fragment key={tab.id}>
+                  <ContextMenu modal>
+                    <ContextMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setActiveTab(tab.id);
+                          setView(tab.sessionId, 'Terminal');
+                        }}
+                        title={`${tab.title} — terminal (right-click for options)`}
+                        className="px-2.5 h-7 rounded-lg text-xs font-medium transition-all shrink-0 border"
+                        style={
+                          isActive
+                            ? {
+                                borderColor: `${tabAccent}55`,
+                                backgroundColor: `${tabAccent}1a`,
+                                color: tabAccent,
+                                boxShadow: `0 0 14px -6px ${tabAccent}80`,
+                              }
+                            : isSplit
+                              ? {
+                                  borderColor: `${tabSftpAccent}55`,
+                                  backgroundColor: `${tabSftpAccent}18`,
+                                  color: tabSftpAccent,
+                                }
+                              : hasActivity
+                                ? {
+                                    borderColor: 'transparent',
+                                    color: activityColor,
+                                    backgroundColor: `${activityColor}1a`,
+                                  }
+                                : {
+                                    borderColor: 'transparent',
+                                    color: `${colors.foreground}99`,
+                                  }
+                        }
+                      >
+                        {tabSession?.status === 'connected' &&
+                          (hasActivity ? (
+                            <span className="relative flex size-2 mr-1.5 shrink-0">
+                              <span
+                                className="absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping"
+                                style={{ backgroundColor: activityColor }}
+                              />
+                              <span
+                                className="relative inline-flex rounded-full size-2"
+                                style={{ backgroundColor: activityColor }}
+                              />
+                            </span>
+                          ) : (
+                            <span
+                              className="size-1.5 rounded-full mr-1.5 shrink-0"
+                              style={{ backgroundColor: tabAccent }}
+                            />
+                          ))}
+                        {filesOpen && (
+                          <SquareTerminal className="h-3.5 w-3.5 mr-1.5 shrink-0 opacity-80" />
+                        )}
+                        {tab.title}
+                        <AlertBadge sessionId={tab.sessionId} />
+                        {tabs.length > 1 && (
                           <span
-                            className="absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping"
-                            style={{ backgroundColor: activityColor }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleRemoveTab(tab.id);
+                            }}
+                            className="ml-2 text-rose-500 cursor-pointer hover:text-rose-400"
+                          >
+                            <X className="h-3 w-3" />
+                          </span>
+                        )}
+                      </Button>
+                    </ContextMenuTrigger>
+
+                    <ContextMenuContent
+                      className="w-56 rounded-xl border shadow-2xl backdrop-blur-xl p-1.5 [&_[role=menuitem]:focus]:bg-[var(--ctx-hover)] [&_[role=menuitem]:focus]:text-[var(--ctx-fg)]"
+                      style={
+                        {
+                          backgroundColor: `${tabTheme.background}f5`,
+                          borderColor: `${tabTheme.foreground}24`,
+                          color: tabTheme.foreground,
+                          '--ctx-fg': tabTheme.foreground,
+                          '--ctx-hover': `${tabTheme.foreground}14`,
+                        } as React.CSSProperties
+                      }
+                      onCloseAutoFocus={(e) => e.preventDefault()}
+                    >
+                      <ContextMenuItem
+                        onClick={() => handleReconnect(tab.id)}
+                        className="cursor-pointer rounded-lg text-xs"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5 mr-2" style={{ color: tabAccent }} />
+                        Reconnect
+                      </ContextMenuItem>
+
+                      {tabSession?.status === 'connected' && (
+                        <ContextMenuItem
+                          onClick={() => {
+                            setActiveTab(tab.id);
+                            setView(tab.sessionId, showingFiles ? 'Terminal' : 'SFTP');
+                          }}
+                          className="cursor-pointer rounded-lg text-xs"
+                        >
+                          {showingFiles ? (
+                            <>
+                              <SquareTerminal
+                                className="h-3.5 w-3.5 mr-2"
+                                style={{ color: tabAccent }}
+                              />
+                              Switch to Terminal
+                            </>
+                          ) : (
+                            <>
+                              <FolderOpen
+                                className="h-3.5 w-3.5 mr-2"
+                                style={{ color: tabSftpAccent }}
+                              />
+                              Open SFTP in Tab
+                            </>
+                          )}
+                        </ContextMenuItem>
+                      )}
+
+                      <ContextMenuSeparator style={{ backgroundColor: `${tabTheme.foreground}16` }} />
+
+                      {tabSession?.status === 'connected' && (
+                        <>
+                          <ContextMenuItem
+                            onClick={() => handleDuplicate(tab.id)}
+                            className="cursor-pointer rounded-lg text-xs"
+                          >
+                            <Copy className="h-3.5 w-3.5 mr-2 opacity-80" />
+                            Duplicate Tab
+                          </ContextMenuItem>
+                          <ContextMenuSeparator
+                            style={{ backgroundColor: `${tabTheme.foreground}16` }}
                           />
-                          <span
-                            className="relative inline-flex rounded-full size-2"
-                            style={{ backgroundColor: activityColor }}
+                        </>
+                      )}
+
+                      {tabSession?.status === 'connected' &&
+                        tab.id !== activeTabId &&
+                        tabs.length >= 2 && (
+                          <>
+                            <ContextMenuItem
+                              onClick={() => setSplit('vertical', tab.id)}
+                              className="cursor-pointer rounded-lg text-xs"
+                            >
+                              <Columns2 className="h-3.5 w-3.5 mr-2 opacity-80" />
+                              Split Right
+                            </ContextMenuItem>
+                            <ContextMenuItem
+                              onClick={() => setSplit('horizontal', tab.id)}
+                              className="cursor-pointer rounded-lg text-xs"
+                            >
+                              <Rows2 className="h-3.5 w-3.5 mr-2 opacity-80" />
+                              Split Down
+                            </ContextMenuItem>
+                            <ContextMenuSeparator
+                              style={{ backgroundColor: `${tabTheme.foreground}16` }}
+                            />
+                          </>
+                        )}
+
+                      {splitMode !== 'none' && (
+                        <>
+                          <ContextMenuItem
+                            onClick={clearSplit}
+                            className="cursor-pointer rounded-lg text-xs"
+                          >
+                            <Square className="h-3.5 w-3.5 mr-2 opacity-80" />
+                            Unsplit
+                          </ContextMenuItem>
+                          <ContextMenuSeparator
+                            style={{ backgroundColor: `${tabTheme.foreground}16` }}
                           />
-                        </span>
-                      ) : (
-                        <span className="size-1.5 rounded-full bg-green-500 mr-1.5 shrink-0" />
-                      )
-                    )}
-                    {filesOpen && <SquareTerminal className="h-3.5 w-3.5 mr-1.5 shrink-0 opacity-80" />}
-                    {tab.title}
-                    <AlertBadge sessionId={tab.sessionId} />
-                    {tabs.length > 1 && (
+                        </>
+                      )}
+
+                      <ContextMenuItem
+                        onClick={handleNewSession}
+                        className="cursor-pointer rounded-lg text-xs"
+                      >
+                        <PlusCircle className="h-3.5 w-3.5 mr-2 opacity-80" />
+                        New Connection
+                      </ContextMenuItem>
+
+                      <ContextMenuSeparator style={{ backgroundColor: `${tabTheme.foreground}16` }} />
+
+                      <ContextMenuItem
+                        onClick={() => handleRemoveTab(tab.id)}
+                        className="cursor-pointer rounded-lg text-xs"
+                        style={{ color: tabTheme.red || '#f43f5e' }}
+                      >
+                        <Power className="h-3.5 w-3.5 mr-2" />
+                        Disconnect &amp; Close
+                      </ContextMenuItem>
+                    </ContextMenuContent>
+                  </ContextMenu>
+
+                  {/* SFTP companion tab: same session, its Files view */}
+                  {filesOpen && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setActiveTab(tab.id);
+                        setView(tab.sessionId, 'SFTP');
+                      }}
+                      title={`${tab.title} — files (SFTP)`}
+                      className="px-2.5 h-7 rounded-lg text-xs font-medium transition-all shrink-0 border"
+                      style={
+                        showingFiles
+                          ? {
+                              borderColor: `${tabSftpAccent}55`,
+                              backgroundColor: `${tabSftpAccent}1a`,
+                              color: tabSftpAccent,
+                            }
+                          : {
+                              borderColor: 'transparent',
+                              color: `${colors.foreground}88`,
+                            }
+                      }
+                    >
+                      <FolderOpen className="h-3.5 w-3.5 mr-1.5 shrink-0" />
+                      {tab.title}
                       <span
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleRemoveTab(tab.id);
+                          closeFilesTab(tab.sessionId);
                         }}
-                        className="ml-2 text-red-500 cursor-pointer hover:text-red-400">
+                        title="Close SFTP tab"
+                        className="ml-2 text-rose-500 cursor-pointer hover:text-rose-400"
+                      >
                         <X className="h-3 w-3" />
                       </span>
-                    )}
-                  </Button>
-                </ContextMenuTrigger>
-                <ContextMenuContent
-                  className="w-52 bg-[#1a1b26] border-gray-700"
-                  onCloseAutoFocus={(e) => e.preventDefault()}
-                >
-                  <ContextMenuItem
-                    onClick={() => handleReconnect(tab.id)}
-                    className="cursor-pointer"
-                  >
-                    <RotateCcw className="h-4 w-4 mr-2" />
-                    Reconnect
-                  </ContextMenuItem>
-                  <ContextMenuSeparator className="bg-gray-700/50" />
-                  {tabSession?.status === 'connected' && (
-                    <>
-                      <ContextMenuItem
-                        onClick={() => handleDuplicate(tab.id)}
-                        className="cursor-pointer"
-                      >
-                        <Copy className="h-4 w-4 mr-2" />
-                        Duplicate Tab
-                      </ContextMenuItem>
-                      <ContextMenuSeparator className="bg-gray-700/50" />
-                    </>
+                    </Button>
                   )}
-                  {/* Split options — only for non-active connected tabs when 2+ tabs exist */}
-                  {tabSession?.status === 'connected' && tab.id !== activeTabId && tabs.length >= 2 && (
-                    <>
-                      <ContextMenuItem
-                        onClick={() => setSplit('vertical', tab.id)}
-                        className="cursor-pointer"
-                      >
-                        <Columns2 className="h-4 w-4 mr-2" />
-                        Split Right
-                      </ContextMenuItem>
-                      <ContextMenuItem
-                        onClick={() => setSplit('horizontal', tab.id)}
-                        className="cursor-pointer"
-                      >
-                        <Rows2 className="h-4 w-4 mr-2" />
-                        Split Down
-                      </ContextMenuItem>
-                      <ContextMenuSeparator className="bg-gray-700/50" />
-                    </>
-                  )}
-                  {/* Unsplit option when split is active */}
-                  {splitMode !== 'none' && (
-                    <>
-                      <ContextMenuItem
-                        onClick={clearSplit}
-                        className="cursor-pointer"
-                      >
-                        <Square className="h-4 w-4 mr-2" />
-                        Unsplit
-                      </ContextMenuItem>
-                      <ContextMenuSeparator className="bg-gray-700/50" />
-                    </>
-                  )}
-                  <ContextMenuItem
-                    onClick={handleNewSession}
-                    className="cursor-pointer"
-                  >
-                    <PlusCircle className="h-4 w-4 mr-2" />
-                    New Connection
-                  </ContextMenuItem>
-                  <ContextMenuSeparator className="bg-gray-700/50" />
-                  <ContextMenuItem
-                    onClick={() => handleRemoveTab(tab.id)}
-                    className="text-red-400 focus:text-red-300 focus:bg-red-500/10 cursor-pointer"
-                  >
-                    <Power className="h-4 w-4 mr-2" />
-                    Disconnect & Close
-                  </ContextMenuItem>
-                </ContextMenuContent>
-              </ContextMenu>
-              {/* SFTP companion tab: same session, its Files view */}
-              {filesOpen && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => { setActiveTab(tab.id); setView(tab.sessionId, 'SFTP'); }}
-                  title={`${tab.title} — files (SFTP)`}
-                  className={cn(
-                    "px-3 h-8 transition-colors",
-                    showingFiles ? "text-sky-400 bg-[#24253a]" : "text-gray-400 hover:text-gray-300",
-                  )}
-                >
-                  <FolderOpen className="h-3.5 w-3.5 mr-1.5 shrink-0" />
-                  {tab.title}
-                  <span
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      closeFilesTab(tab.sessionId);
-                    }}
-                    title="Close SFTP tab"
-                    className="ml-2 text-red-500 cursor-pointer hover:text-red-400">
-                    <X className="h-3 w-3" />
-                  </span>
-                </Button>
-              )}
-              </Fragment>
+                </Fragment>
               );
             })}
 
@@ -373,14 +471,29 @@ export const TopBar = memo(function TopBar({
             <button
               type="button"
               onClick={() => {}}
-              className="hidden sm:inline-flex items-center gap-1 rounded-md border border-white/[0.07] bg-white/[0.02] px-2 py-1 text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06] transition-colors mr-1"
+              className="hidden sm:inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] transition-colors mr-1 hover:opacity-90"
+              style={{
+                borderColor: `${colors.foreground}18`,
+                backgroundColor: `${colors.foreground}0a`,
+                color: `${colors.foreground}bb`,
+              }}
             >
               Shortcuts <kbd className="saas-kbd ml-0.5">?</kbd>
             </button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-80 bg-[#0f1014]/95 backdrop-blur-xl border-white/[0.09] text-zinc-200 rounded-xl shadow-2xl p-3">
-            <p className="text-xs font-semibold text-zinc-300 mb-2.5">Keyboard Shortcuts</p>
-            <div className="space-y-1.5 text-xs text-zinc-400">
+          <PopoverContent
+            align="end"
+            className="w-80 backdrop-blur-xl rounded-xl shadow-2xl p-3 border"
+            style={{
+              backgroundColor: `${colors.background}f5`,
+              borderColor: `${colors.foreground}24`,
+              color: colors.foreground,
+            }}
+          >
+            <p className="text-xs font-semibold mb-2.5" style={{ color: colors.foreground }}>
+              Keyboard Shortcuts
+            </p>
+            <div className="space-y-1.5 text-xs" style={{ color: `${colors.foreground}aa` }}>
               <div className="flex items-center justify-between"><span>Find in terminal</span><kbd className="saas-kbd">Ctrl + F</kbd></div>
               <div className="flex items-center justify-between"><span>Close find</span><kbd className="saas-kbd">Esc</kbd></div>
               <div className="flex items-center justify-between"><span>Quick hosts</span><kbd className="saas-kbd">Ctrl + J</kbd></div>
@@ -396,12 +509,12 @@ export const TopBar = memo(function TopBar({
             variant="ghost"
             size="sm"
             onClick={toggleMonitor}
-            className={cn(
-              "h-7 px-2.5 rounded-lg gap-1.5 transition-colors border",
+            className="h-7 px-2.5 rounded-lg gap-1.5 transition-colors border"
+            style={
               isMonitorOpen
-                ? "text-emerald-400 bg-emerald-500/12 border-emerald-500/30"
-                : "border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.05]"
-            )}
+                ? { color: colors.green, backgroundColor: `${colors.green}1a`, borderColor: `${colors.green}45` }
+                : { color: `${colors.foreground}aa`, borderColor: 'transparent' }
+            }
             title="Resource Monitor (Ctrl+Shift+M)"
           >
             <Activity className="h-3.5 w-3.5" />
@@ -411,12 +524,12 @@ export const TopBar = memo(function TopBar({
             variant="ghost"
             size="sm"
             onClick={toggleDocker}
-            className={cn(
-              "h-7 px-2.5 rounded-lg gap-1.5 transition-colors border",
+            className="h-7 px-2.5 rounded-lg gap-1.5 transition-colors border"
+            style={
               isDockerOpen
-                ? "text-sky-400 bg-sky-500/12 border-sky-500/30"
-                : "border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.05]"
-            )}
+                ? { color: colors.blue, backgroundColor: `${colors.blue}1a`, borderColor: `${colors.blue}45` }
+                : { color: `${colors.foreground}aa`, borderColor: 'transparent' }
+            }
             title="Docker (Ctrl+Shift+D)"
           >
             <Container className="h-3.5 w-3.5" />
@@ -426,12 +539,12 @@ export const TopBar = memo(function TopBar({
             variant="ghost"
             size="sm"
             onClick={toggleAIChat}
-            className={cn(
-              "h-7 px-2.5 rounded-lg gap-1.5 transition-colors border",
+            className="h-7 px-2.5 rounded-lg gap-1.5 transition-colors border"
+            style={
               isAIChatOpen
-                ? "text-cyan-400 bg-cyan-500/12 border-cyan-500/30"
-                : "border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.05]"
-            )}
+                ? { color: colors.cyan, backgroundColor: `${colors.cyan}1a`, borderColor: `${colors.cyan}45` }
+                : { color: `${colors.foreground}aa`, borderColor: 'transparent' }
+            }
             title="AI Chat (Ctrl+I)"
           >
             <Bot className="h-3.5 w-3.5" />
@@ -440,12 +553,12 @@ export const TopBar = memo(function TopBar({
           <Button
             variant="ghost"
             size="icon"
-            className={cn(
-              "h-7 w-7 rounded-lg transition-colors border",
+            className="h-7 w-7 rounded-lg transition-colors border"
+            style={
               isRightSidebarOpen
-                ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
-                : "border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.05]"
-            )}
+                ? { color: colors.green, backgroundColor: `${colors.green}1a`, borderColor: `${colors.green}45` }
+                : { color: `${colors.foreground}aa`, borderColor: 'transparent' }
+            }
             onClick={handleToggleDrawer}
             title="Toggle tools & settings drawer"
           >

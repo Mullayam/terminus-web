@@ -36,10 +36,17 @@ const CommandRow = memo(function CommandRow({
         <button
           type="button"
           onClick={(e) => onClick(e, cmd.command)}
-          className="flex min-w-0 flex-1 items-center gap-2 text-left text-zinc-200 hover:text-white transition-colors"
+          className="flex min-w-0 flex-1 items-center gap-2 text-left text-[var(--drawer-fg,#f4f4f5)] hover:opacity-100 transition-opacity"
           title={`${cmd.name} (Click: paste · Double-click: execute)`}
         >
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+          <span
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border"
+            style={{
+              borderColor: "var(--drawer-accent-border, rgba(16,185,129,0.28))",
+              backgroundColor: "var(--drawer-accent-soft, rgba(16,185,129,0.12))",
+              color: "var(--drawer-accent, #10b981)",
+            }}
+          >
             <Terminal className="h-3.5 w-3.5" />
           </span>
           <span className="min-w-0 flex-1 truncate text-xs font-medium">{cmd.name}</span>
@@ -76,7 +83,7 @@ const CommandRow = memo(function CommandRow({
 
       {cmd.command && (
         <p
-          className="mt-1.5 ml-8 rounded-md border border-white/[0.05] bg-black/30 px-2 py-1 font-mono text-[11px] text-zinc-400 truncate"
+          className="mt-1.5 ml-8 rounded-md border border-[var(--drawer-border,rgba(255,255,255,0.06))] bg-[var(--drawer-code-bg,rgba(0,0,0,0.25))] px-2 py-1 font-mono text-[11px] text-[var(--drawer-muted,#a1a1aa)] truncate"
           title={cmd.command}
         >
           {cmd.command}
@@ -147,13 +154,13 @@ export const CommandList = memo(function CommandList() {
   }, [hydrate]);
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-[#0b0c10]">
+    <div className="flex flex-col h-full overflow-hidden bg-[var(--drawer-bg,#0b0c10)] text-[var(--drawer-fg,#f4f4f5)]">
       <SaasDrawerHeader
-        icon={<Terminal className="h-3.5 w-3.5 text-emerald-400" />}
+        icon={<Terminal className="h-3.5 w-3.5" style={{ color: "var(--drawer-accent, #10b981)" }} />}
         title="Command Snippets"
         subtitle="Click to paste · Double-click to run"
         badge={
-          <span className="rounded-md border border-white/[0.08] bg-white/[0.04] px-1.5 py-px font-mono text-[10px] text-zinc-400">
+          <span className="rounded-md border border-[var(--drawer-border,rgba(255,255,255,0.08))] bg-[var(--drawer-surface,rgba(255,255,255,0.04))] px-1.5 py-px font-mono text-[10px] text-[var(--drawer-muted,#a1a1aa)]">
             {filteredCommands.length}
           </span>
         }
@@ -191,10 +198,10 @@ export const CommandList = memo(function CommandList() {
       />
 
       {isEditing && (
-        <div className="p-3.5 border-b border-white/[0.07] bg-white/[0.015] shrink-0">
-          <div className="rounded-xl border border-white/[0.09] bg-[#111217] p-3 space-y-2.5">
+        <div className="p-3.5 border-b border-[var(--drawer-border,rgba(255,255,255,0.07))] bg-[var(--drawer-surface,rgba(255,255,255,0.02))] shrink-0">
+          <div className="rounded-xl border border-[var(--drawer-border,rgba(255,255,255,0.09))] bg-[var(--drawer-bg,#111217)] p-3 space-y-2.5">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-medium text-zinc-200">
+              <Label className="text-xs font-medium text-[var(--drawer-fg,#f4f4f5)]">
                 Save Command Snippet
               </Label>
               <div className="flex gap-1">
@@ -202,7 +209,7 @@ export const CommandList = memo(function CommandList() {
                   variant="ghost"
                   size="icon"
                   type="button"
-                  className="h-6 w-6 text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06]"
+                  className="h-6 w-6 text-[var(--drawer-muted,#a1a1aa)] hover:text-[var(--drawer-fg,#f4f4f5)]"
                   onClick={() => setIsEditing(false)}
                 >
                   <X className="h-3.5 w-3.5" />
@@ -222,14 +229,14 @@ export const CommandList = memo(function CommandList() {
               value={snippet.name}
               onChange={(e) => setSnippet((prev) => ({ ...prev, name: e.target.value }))}
               placeholder="Snippet Name"
-              className="h-8 rounded-lg border-white/[0.08] bg-white/[0.03] text-xs text-zinc-100"
+              className="h-8 rounded-lg border-[var(--drawer-border,rgba(255,255,255,0.08))] bg-[var(--drawer-surface,rgba(255,255,255,0.03))] text-xs text-[var(--drawer-fg,#f4f4f5)]"
             />
             <Textarea
               rows={3}
               value={snippet.command}
               onChange={(e) => setSnippet((prev) => ({ ...prev, command: e.target.value }))}
               placeholder="Command (e.g. docker ps -a)"
-              className="rounded-lg border-white/[0.08] bg-black/30 font-mono text-xs text-zinc-100 resize-none"
+              className="rounded-lg border-[var(--drawer-border,rgba(255,255,255,0.08))] bg-[var(--drawer-code-bg,rgba(0,0,0,0.25))] font-mono text-xs text-[var(--drawer-fg,#f4f4f5)] resize-none"
             />
           </div>
         </div>

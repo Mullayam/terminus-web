@@ -59,8 +59,8 @@ export const FloatingPanel = memo(function FloatingPanel({
       style={{
         position: "fixed", left, top: pos.y, zIndex: 50,
         width: w, maxHeight, borderRadius: 12,
-        background: "rgba(11, 12, 16, 0.94)", border: "1px solid rgba(255, 255, 255, 0.09)",
-        boxShadow: "0 20px 56px rgba(0, 0, 0, 0.65)",
+        background: `${colors.background}f2`, border: `1px solid ${border}`,
+        boxShadow: "0 20px 56px rgba(0, 0, 0, 0.55)",
         backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)",
         fontFamily: "'Inter', system-ui, sans-serif",
         overflow: "hidden", display: "flex", flexDirection: "column",

@@ -93,10 +93,11 @@ const SettingsTab = memo(function SettingsTab() {
   );
 
   const handleToggleSetting = useCallback(
-    (key: ToggleKey) => {
-      updateSettings({ [key]: !settings[key] });
+    (key: ToggleKey, next?: boolean) => {
+      const current = useTabStore.getState().settings[key];
+      updateSettings({ [key]: typeof next === "boolean" ? next : !current });
     },
-    [settings, updateSettings],
+    [updateSettings],
   );
 
   const handleReset = useCallback(() => {
@@ -108,9 +109,9 @@ const SettingsTab = memo(function SettingsTab() {
   }, [activeTabId, setSessionTheme, setSessionFont, updateSettings]);
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-[#0b0c10]">
+    <div className="flex flex-col h-full overflow-hidden bg-[var(--drawer-bg,#0b0c10)] text-[var(--drawer-fg,#f4f4f5)]">
       <SaasDrawerHeader
-        icon={<Settings className="h-3.5 w-3.5 text-emerald-400" />}
+        icon={<Settings className="h-3.5 w-3.5" style={{ color: "var(--drawer-accent, #10b981)" }} />}
         title="Workspace Settings"
         subtitle="Theme, typography & terminal overlays"
         actions={
@@ -118,7 +119,7 @@ const SettingsTab = memo(function SettingsTab() {
             type="button"
             onClick={handleReset}
             title="Reset theme, colors, font & overlays to defaults"
-            className="flex h-7 items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 text-[11px] font-medium text-zinc-300 hover:text-white hover:bg-white/[0.07] transition-colors"
+            className="flex h-7 items-center gap-1 rounded-md border border-[var(--drawer-border,rgba(255,255,255,0.08))] bg-[var(--drawer-surface,rgba(255,255,255,0.03))] px-2 text-[11px] font-medium text-[var(--drawer-fg,#f4f4f5)] hover:bg-[var(--drawer-surface-hover,rgba(255,255,255,0.07))] transition-colors"
           >
             <RotateCcw className="h-3 w-3" />
             <span>Reset</span>
@@ -133,7 +134,7 @@ const SettingsTab = memo(function SettingsTab() {
         >
           <SaasDrawerCard className="p-3 space-y-4">
             <div>
-              <label className="block text-[11px] font-medium text-zinc-400 mb-2">
+              <label className="block text-[11px] font-medium text-[var(--drawer-muted,#a1a1aa)] mb-2">
                 Terminal Theme
               </label>
               <div className="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto pr-1 themed-scrollbar">
@@ -149,12 +150,12 @@ const SettingsTab = memo(function SettingsTab() {
                       className={cn(
                         "flex items-center gap-2 px-2 py-1.5 rounded-lg border transition-colors text-xs",
                         isSelected
-                          ? "border-emerald-500/45 bg-emerald-500/12 text-emerald-200"
-                          : "border-white/[0.07] bg-white/[0.025] text-zinc-300 hover:border-white/[0.14] hover:bg-white/[0.05]",
+                          ? "border-[var(--drawer-accent-border,rgba(16,185,129,0.5))] bg-[var(--drawer-accent-soft,rgba(16,185,129,0.12))] text-[var(--drawer-fg,#f4f4f5)] font-medium"
+                          : "border-[var(--drawer-border,rgba(255,255,255,0.08))] bg-[var(--drawer-surface,rgba(255,255,255,0.025))] text-[var(--drawer-fg,#f4f4f5)] opacity-85 hover:opacity-100",
                       )}
                     >
                       <div
-                        className="flex gap-px shrink-0 rounded overflow-hidden border border-white/[0.15]"
+                        className="flex gap-px shrink-0 rounded overflow-hidden border border-[var(--drawer-border,rgba(255,255,255,0.15))]"
                         style={{ backgroundColor: palette.background }}
                       >
                         <span className="block w-2.5 h-2.5" style={{ backgroundColor: palette?.red }} />
@@ -170,9 +171,9 @@ const SettingsTab = memo(function SettingsTab() {
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-[11px] font-medium text-zinc-400 mb-1.5">
+              <div className="flex items-center justify-between text-[11px] font-medium text-[var(--drawer-muted,#a1a1aa)] mb-1.5">
                 <span>Font Size</span>
-                <span className="font-mono text-zinc-200">{font.fontSize}px</span>
+                <span className="font-mono text-[var(--drawer-fg,#f4f4f5)]">{font.fontSize}px</span>
               </div>
               <input
                 type="range"
@@ -181,16 +182,17 @@ const SettingsTab = memo(function SettingsTab() {
                 step={1}
                 value={font.fontSize}
                 onChange={(e) => handleFontSizeChange(Number(e.target.value))}
-                className="w-full h-1.5 bg-white/[0.1] rounded-lg appearance-none cursor-pointer accent-emerald-500"
+                className="w-full h-1.5 bg-[var(--drawer-border,rgba(255,255,255,0.12))] rounded-lg appearance-none cursor-pointer"
+                style={{ accentColor: "var(--drawer-accent, #10b981)" }}
               />
-              <div className="flex justify-between text-[10px] font-mono text-zinc-500 mt-1">
+              <div className="flex justify-between text-[10px] font-mono text-[var(--drawer-muted,#a1a1aa)] mt-1">
                 <span>8px</span>
                 <span>28px</span>
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
+              <label className="block text-[11px] font-medium text-[var(--drawer-muted,#a1a1aa)] mb-1.5">
                 Font Weight
               </label>
               <div className="grid grid-cols-4 gap-1.5">
@@ -204,8 +206,8 @@ const SettingsTab = memo(function SettingsTab() {
                       className={cn(
                         "py-1 px-1.5 rounded-md border transition-colors text-[10px]",
                         isSelected
-                          ? "border-emerald-500/45 bg-emerald-500/12 text-emerald-200"
-                          : "border-white/[0.07] bg-white/[0.025] text-zinc-400 hover:text-zinc-200 hover:border-white/[0.14]",
+                          ? "border-[var(--drawer-accent-border,rgba(16,185,129,0.5))] bg-[var(--drawer-accent-soft,rgba(16,185,129,0.12))] text-[var(--drawer-fg,#f4f4f5)] font-medium"
+                          : "border-[var(--drawer-border,rgba(255,255,255,0.08))] bg-[var(--drawer-surface,rgba(255,255,255,0.025))] text-[var(--drawer-muted,#a1a1aa)] hover:text-[var(--drawer-fg,#f4f4f5)]",
                       )}
                     >
                       {w.label}
@@ -216,7 +218,7 @@ const SettingsTab = memo(function SettingsTab() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
+              <label className="block text-[11px] font-medium text-[var(--drawer-muted,#a1a1aa)] mb-1.5">
                 Font Weight Bold
               </label>
               <div className="grid grid-cols-4 gap-1.5">
@@ -230,8 +232,8 @@ const SettingsTab = memo(function SettingsTab() {
                       className={cn(
                         "py-1 px-1.5 rounded-md border transition-colors text-[10px]",
                         isSelected
-                          ? "border-emerald-500/45 bg-emerald-500/12 text-emerald-200"
-                          : "border-white/[0.07] bg-white/[0.025] text-zinc-400 hover:text-zinc-200 hover:border-white/[0.14]",
+                          ? "border-[var(--drawer-accent-border,rgba(16,185,129,0.5))] bg-[var(--drawer-accent-soft,rgba(16,185,129,0.12))] text-[var(--drawer-fg,#f4f4f5)] font-medium"
+                          : "border-[var(--drawer-border,rgba(255,255,255,0.08))] bg-[var(--drawer-surface,rgba(255,255,255,0.025))] text-[var(--drawer-muted,#a1a1aa)] hover:text-[var(--drawer-fg,#f4f4f5)]",
                       )}
                     >
                       {w.label}
@@ -337,6 +339,31 @@ const SettingsTab = memo(function SettingsTab() {
             onToggle={() => handleToggleSetting("diffBeforeSave")}
           />
         </SaasDrawerSection>
+
+        <div className="pt-2 border-t border-[var(--drawer-border,rgba(255,255,255,0.08))] text-[11px] text-[var(--drawer-muted,#a1a1aa)] flex flex-wrap items-center justify-between gap-1">
+          <span>
+            Powered &amp; created by{" "}
+            <a
+              href="https://enjoys.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium underline underline-offset-2 text-[var(--drawer-fg,#f4f4f5)]"
+            >
+              Enjoys Inc
+            </a>
+          </span>
+          <span>
+            Maintained by{" "}
+            <a
+              href="https://github.com/Mullayam"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium underline underline-offset-2 text-[var(--drawer-accent,#10b981)]"
+            >
+              Mullayam
+            </a>
+          </span>
+        </div>
       </div>
     </div>
   );

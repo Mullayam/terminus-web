@@ -1,7 +1,7 @@
 import React, { memo } from "react";
 import { Boxes, Command, History, Package, Settings, Share, X } from "lucide-react";
 import { TabType, useTabStore } from "@/store/rightSidebarTabStore";
-import { cn } from "@/lib/utils";
+import { useSessionTheme } from "@/hooks/useSessionTheme";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const tabs = [
@@ -23,11 +23,12 @@ const TabContainer = memo(function TabContainer({ children }: TabContainerProps)
   const installedPacksCount = useTabStore((s) => s.installedPacksCount);
   const updateAvailable = useTabStore((s) => s.updateAvailable);
   const setRightSidebarOpen = useTabStore((s) => s.setRightSidebarOpen);
+  const { colors } = useSessionTheme();
 
   return (
-    <div className="h-full flex flex-col bg-[#0b0c10] text-zinc-100">
+    <div className="h-full flex flex-col bg-[var(--drawer-bg,#0b0c10)] text-[var(--drawer-fg,#f4f4f5)]">
       {/* Compact SaaS Icon Tab Strip + Drawer Close */}
-      <div className="flex items-center border-b border-white/[0.07] bg-white/[0.015] px-1 shrink-0">
+      <div className="flex items-center border-b border-[var(--drawer-border,rgba(255,255,255,0.08))] bg-[var(--drawer-surface,rgba(255,255,255,0.02))] px-1 shrink-0">
         <TooltipProvider delayDuration={180}>
           <div className="flex flex-1 items-center gap-0.5 py-1">
             {tabs.map((tab) => {
@@ -42,33 +43,57 @@ const TabContainer = memo(function TabContainer({ children }: TabContainerProps)
                     <button
                       type="button"
                       onClick={() => setActiveTab(tab.id)}
-                      className={cn(
-                        "relative flex flex-1 items-center justify-center rounded-lg py-2 transition-all duration-150",
+                      className="relative flex flex-1 items-center justify-center rounded-lg py-2 transition-all duration-150"
+                      style={
                         isActive
-                          ? "bg-emerald-500/12 text-emerald-400"
-                          : "text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.04]",
-                      )}
+                          ? {
+                              backgroundColor: `${colors.green}1f`,
+                              color: colors.green,
+                            }
+                          : {
+                              color: `${colors.foreground}77`,
+                            }
+                      }
                     >
                       <Icon className="h-4 w-4" />
 
                       {showBadge && (
-                        <span className="absolute top-1 right-1 min-w-[14px] h-[14px] flex items-center justify-center rounded-full bg-sky-500 text-[#09090b] text-[9px] font-bold leading-none px-0.5">
+                        <span
+                          className="absolute top-1 right-1 min-w-[14px] h-[14px] flex items-center justify-center rounded-full text-[9px] font-bold leading-none px-0.5"
+                          style={{
+                            backgroundColor: colors.blue,
+                            color: colors.background,
+                          }}
+                        >
                           {installedPacksCount}
                         </span>
                       )}
 
                       {showUpdateDot && (
-                        <span className="absolute top-1 left-1.5 w-1.5 h-1.5 rounded-full bg-amber-400" />
+                        <span
+                          className="absolute top-1 left-1.5 w-1.5 h-1.5 rounded-full"
+                          style={{ backgroundColor: colors.yellow }}
+                        />
                       )}
 
                       {isActive && (
-                        <span className="absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-gradient-to-r from-emerald-400 to-sky-400" />
+                        <span
+                          className="absolute bottom-0 left-2 right-2 h-[2px] rounded-full"
+                          style={{
+                            background: `linear-gradient(to right, ${colors.green}, ${colors.cyan})`,
+                          }}
+                        />
                       )}
                     </button>
                   </TooltipTrigger>
                   <TooltipContent
                     side="bottom"
-                    className="bg-[#111217] border-white/10 text-zinc-200 text-xs"
+                    className="text-xs border"
+                    style={{
+                      backgroundColor: colors.background,
+                      borderColor: `${colors.foreground}24`,
+                      color: colors.foreground,
+                    }}
                   >
                     {tab.name}
                     {showBadge && ` (${installedPacksCount})`}
@@ -80,19 +105,19 @@ const TabContainer = memo(function TabContainer({ children }: TabContainerProps)
           </div>
         </TooltipProvider>
 
-        <div className="h-4 w-px bg-white/[0.07] mx-1 shrink-0" />
+        <div className="h-4 w-px bg-[var(--drawer-border,rgba(255,255,255,0.08))] mx-1 shrink-0" />
         <button
           type="button"
           onClick={() => setRightSidebarOpen(false)}
           title="Close tools drawer"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-zinc-500 hover:text-zinc-100 hover:bg-white/[0.06] transition-colors"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--drawer-muted,#a1a1aa)] hover:text-[var(--drawer-fg,#f4f4f5)] hover:bg-[var(--drawer-surface-hover,rgba(255,255,255,0.06))] transition-colors"
         >
           <X className="h-3.5 w-3.5" />
         </button>
       </div>
 
       {/* Tab Content */}
-      <div className="flex-1 min-h-0 overflow-hidden bg-[#0b0c10]">
+      <div className="flex-1 min-h-0 overflow-hidden bg-[var(--drawer-bg,#0b0c10)]">
         {children}
       </div>
     </div>

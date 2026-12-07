@@ -31,6 +31,14 @@ interface SaasWorkspaceShellProps {
  * Isolated memoized left navigation rail / expandable drawer.
  * All workspace store subscriptions live here so state changes in tabs,
  * connections, or right drawers never trigger parent shell or terminal re-renders.
+ *
+ * Ordering:
+ *   - Console Overview
+ *   - Terminal
+ *   - SFTP in tab (when active connected session)
+ *   - Widgets (when active connected session)
+ *   ────
+ *   - SFTP only
  */
 const SaasLeftNavDrawer = memo(function SaasLeftNavDrawer() {
   const { pathname } = useLocation();
@@ -64,52 +72,15 @@ const SaasLeftNavDrawer = memo(function SaasLeftNavDrawer() {
   const rightActiveTab = useTabStore((s) => s.activeTab);
 
   const inConnectRoute = pathname.startsWith("/ssh/connect");
-  const activeConnectedSession = Boolean(inConnectRoute && activeSessionId && isActiveSessionConnected);
+  const activeConnectedSession = Boolean(
+    inConnectRoute && activeSessionId && isActiveSessionConnected,
+  );
 
   const isOverview = pathname === "/ssh" || pathname === "/ssh/";
   const isSsh = pathname.startsWith("/ssh/connect");
   const isSftp = pathname === "/ssh/sftp" || pathname === "/ssh/sftp/";
 
   const widgetsActive = rightSidebarOpen && rightActiveTab === "widgets";
-
-  const navItems = [
-    {
-      key: "overview",
-      label: "Console Overview",
-      shortcut: "/ssh",
-      icon: LayoutDashboard,
-      active: isOverview,
-      badge: 0,
-      accent: "emerald",
-      onClick: () => navigate("/ssh"),
-    },
-    {
-      key: "ssh",
-      label: activeConnectedSession ? "SSH Hosts Grid" : "SSH Workspaces",
-      shortcut: "/ssh/connect",
-      icon: Terminal,
-      active: isSsh,
-      badge: sshTabCount,
-      accent: "emerald",
-      onClick: () => {
-        if (isSsh && sshActiveTabId) {
-          clearActiveTab();
-        } else {
-          navigate("/ssh/connect");
-        }
-      },
-    },
-    {
-      key: "sftp",
-      label: "SFTP Explorer",
-      shortcut: "/ssh/sftp",
-      icon: FolderOpen,
-      active: isSftp,
-      badge: sftpTabCount,
-      accent: "sky",
-      onClick: () => navigate("/ssh/sftp"),
-    },
-  ] as const;
 
   const renderWithTooltip = (
     key: string,
@@ -143,7 +114,12 @@ const SaasLeftNavDrawer = memo(function SaasLeftNavDrawer() {
       >
         {/* Top: Brand + Primary SaaS Sections */}
         <div className={cn("flex flex-col gap-1.5 w-full", !expanded && "items-center")}>
-          <div className={cn("flex items-center mb-1.5", expanded ? "justify-between px-1" : "justify-center")}>
+          <div
+            className={cn(
+              "flex items-center mb-1.5",
+              expanded ? "justify-between px-1" : "justify-center",
+            )}
+          >
             {renderWithTooltip(
               "brand",
               "Terminus.sh — Product Home",
@@ -183,84 +159,107 @@ const SaasLeftNavDrawer = memo(function SaasLeftNavDrawer() {
 
           {expanded && (
             <span className="px-2 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
-              Platform
+              Workspace
             </span>
           )}
 
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return renderWithTooltip(
-              item.key,
-              item.label,
-              item.shortcut,
-              <button
-                type="button"
-                onClick={item.onClick}
-                className={cn(
-                  "relative flex items-center rounded-xl transition-all duration-150",
-                  expanded
-                    ? "h-9 w-full justify-between px-2.5 gap-2.5"
-                    : "h-10 w-10 justify-center",
-                  item.active
-                    ? item.accent === "sky"
-                      ? "bg-sky-500/15 text-sky-400 border border-sky-500/30 shadow-[0_0_16px_-6px_rgba(56,189,248,0.4)]"
-                      : "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-[0_0_16px_-6px_rgba(16,185,129,0.4)]"
+          {/* 1. Console Overview */}
+          {renderWithTooltip(
+            "overview",
+            "Console Overview",
+            "/ssh",
+            <button
+              type="button"
+              onClick={() => navigate("/ssh")}
+              className={cn(
+                "relative flex items-center rounded-xl transition-all duration-150",
+                expanded
+                  ? "h-9 w-full justify-between px-2.5 gap-2.5"
+                  : "h-10 w-10 justify-center",
+                isOverview
+                  ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-[0_0_16px_-6px_rgba(16,185,129,0.4)]"
+                  : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05] border border-transparent",
+              )}
+            >
+              {isOverview && (
+                <span className="absolute -left-1.5 top-2 bottom-2 w-[3px] rounded-r-full bg-emerald-400" />
+              )}
+              <span className="flex items-center gap-2.5 min-w-0">
+                <LayoutDashboard className="h-[17px] w-[17px] shrink-0" />
+                {expanded && <span className="text-xs font-medium truncate">Console Overview</span>}
+              </span>
+            </button>,
+          )}
+
+          {/* 2. Terminal */}
+          {renderWithTooltip(
+            "ssh",
+            activeConnectedSession ? "SSH Hosts Grid" : "Terminal & Hosts",
+            "/ssh/connect",
+            <button
+              type="button"
+              onClick={() => {
+                if (isSsh && sshActiveTabId) {
+                  clearActiveTab();
+                } else {
+                  navigate("/ssh/connect");
+                }
+              }}
+              className={cn(
+                "relative flex items-center rounded-xl transition-all duration-150",
+                expanded
+                  ? "h-9 w-full justify-between px-2.5 gap-2.5"
+                  : "h-10 w-10 justify-center",
+                isSsh && activeView !== "SFTP"
+                  ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-[0_0_16px_-6px_rgba(16,185,129,0.4)]"
+                  : isSsh
+                    ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
                     : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05] border border-transparent",
-                )}
-              >
-                {item.active && (
-                  <span
-                    className={cn(
-                      "absolute -left-1.5 top-2 bottom-2 w-[3px] rounded-r-full",
-                      item.accent === "sky" ? "bg-sky-400" : "bg-emerald-400",
-                    )}
-                  />
-                )}
-                <span className="flex items-center gap-2.5 min-w-0">
-                  <Icon className="h-[17px] w-[17px] shrink-0" />
-                  {expanded && (
-                    <span className="text-xs font-medium truncate">{item.label}</span>
-                  )}
-                </span>
-                {item.badge > 0 && (
-                  <span
-                    className={cn(
-                      "flex items-center justify-center rounded-full font-semibold",
-                      expanded
-                        ? "min-w-[18px] h-[18px] px-1 text-[10px]"
-                        : "absolute -top-1 -right-1 min-w-[16px] h-4 px-1 text-[10px] ring-2 ring-[#09090b]",
-                      item.accent === "sky"
-                        ? "bg-sky-500 text-zinc-950"
-                        : "bg-emerald-500 text-zinc-950",
-                    )}
-                  >
-                    {item.badge}
+              )}
+            >
+              {isSsh && (
+                <span className="absolute -left-1.5 top-2 bottom-2 w-[3px] rounded-r-full bg-emerald-400" />
+              )}
+              <span className="flex items-center gap-2.5 min-w-0">
+                <Terminal className="h-[17px] w-[17px] shrink-0" />
+                {expanded && (
+                  <span className="text-xs font-medium truncate">
+                    {activeConnectedSession ? "SSH Hosts Grid" : "Terminal"}
                   </span>
                 )}
-              </button>,
-            );
-          })}
-
-          {/* Session Contextual Controls (visible when inside an active connected SSH tab) */}
-          {activeConnectedSession && activeSessionId && (
-            <>
-              <div className={cn("h-px bg-white/[0.07] my-1.5", expanded ? "w-full" : "w-6")} />
-              {expanded && (
-                <span className="px-2 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
-                  Active Session
+              </span>
+              {sshTabCount > 0 && (
+                <span
+                  className={cn(
+                    "flex items-center justify-center rounded-full font-semibold bg-emerald-500 text-zinc-950",
+                    expanded
+                      ? "min-w-[18px] h-[18px] px-1 text-[10px]"
+                      : "absolute -top-1 -right-1 min-w-[16px] h-4 px-1 text-[10px] ring-2 ring-[#09090b]",
+                  )}
+                >
+                  {sshTabCount}
                 </span>
               )}
+            </button>,
+          )}
 
+          {/* 3 & 4. SFTP in tab + Widgets — directly below Terminal when session connected */}
+          {activeConnectedSession && activeSessionId && (
+            <>
               {renderWithTooltip(
                 "tab-sftp",
-                activeView === "SFTP" ? "Switch Tab to SSH Terminal" : "Browse Session Files (In-Tab SFTP)",
+                activeView === "SFTP" ? "Switch Tab to SSH Terminal" : "Open SFTP in Tab",
                 undefined,
                 <button
                   type="button"
-                  onClick={() => setView(activeSessionId, activeView === "SFTP" ? "Terminal" : "SFTP")}
+                  onClick={() =>
+                    setView(activeSessionId, activeView === "SFTP" ? "Terminal" : "SFTP")
+                  }
                   className={cn(
                     "flex items-center rounded-xl border transition-all",
-                    expanded ? "h-9 w-full px-2.5 gap-2.5 justify-start" : "h-10 w-10 justify-center",
+                    expanded
+                      ? "h-9 w-full px-2.5 gap-2.5 justify-start"
+                      : "h-10 w-10 justify-center",
                     activeView === "SFTP"
                       ? "border-sky-500/30 bg-sky-500/15 text-sky-400"
                       : "border-transparent text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]",
@@ -273,7 +272,7 @@ const SaasLeftNavDrawer = memo(function SaasLeftNavDrawer() {
                   )}
                   {expanded && (
                     <span className="text-xs font-medium truncate">
-                      {activeView === "SFTP" ? "Back to Terminal" : "In-Tab Files"}
+                      {activeView === "SFTP" ? "Back to Terminal" : "SFTP in Tab"}
                     </span>
                   )}
                 </button>,
@@ -281,7 +280,7 @@ const SaasLeftNavDrawer = memo(function SaasLeftNavDrawer() {
 
               {renderWithTooltip(
                 "widget-center",
-                "Widget Center",
+                "Widgets",
                 undefined,
                 <button
                   type="button"
@@ -291,17 +290,68 @@ const SaasLeftNavDrawer = memo(function SaasLeftNavDrawer() {
                   }}
                   className={cn(
                     "flex items-center rounded-xl border transition-all",
-                    expanded ? "h-9 w-full px-2.5 gap-2.5 justify-start" : "h-10 w-10 justify-center",
+                    expanded
+                      ? "h-9 w-full px-2.5 gap-2.5 justify-start"
+                      : "h-10 w-10 justify-center",
                     widgetsActive
                       ? "border-amber-500/30 bg-amber-500/15 text-amber-400"
                       : "border-transparent text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]",
                   )}
                 >
                   <Boxes className="h-[17px] w-[17px] shrink-0" />
-                  {expanded && <span className="text-xs font-medium truncate">Widget Center</span>}
+                  {expanded && <span className="text-xs font-medium truncate">Widgets</span>}
                 </button>,
               )}
             </>
+          )}
+
+          {/* Divider before standalone SFTP Only */}
+          <div className={cn("h-px bg-white/[0.08] my-1", expanded ? "w-full" : "w-6")} />
+
+          {expanded && (
+            <span className="px-2 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+              Standalone
+            </span>
+          )}
+
+          {/* 5. SFTP Only */}
+          {renderWithTooltip(
+            "sftp",
+            "SFTP Only (Explorer)",
+            "/ssh/sftp",
+            <button
+              type="button"
+              onClick={() => navigate("/ssh/sftp")}
+              className={cn(
+                "relative flex items-center rounded-xl transition-all duration-150",
+                expanded
+                  ? "h-9 w-full justify-between px-2.5 gap-2.5"
+                  : "h-10 w-10 justify-center",
+                isSftp
+                  ? "bg-sky-500/15 text-sky-400 border border-sky-500/30 shadow-[0_0_16px_-6px_rgba(56,189,248,0.4)]"
+                  : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05] border border-transparent",
+              )}
+            >
+              {isSftp && (
+                <span className="absolute -left-1.5 top-2 bottom-2 w-[3px] rounded-r-full bg-sky-400" />
+              )}
+              <span className="flex items-center gap-2.5 min-w-0">
+                <FolderOpen className="h-[17px] w-[17px] shrink-0" />
+                {expanded && <span className="text-xs font-medium truncate">SFTP Only</span>}
+              </span>
+              {sftpTabCount > 0 && (
+                <span
+                  className={cn(
+                    "flex items-center justify-center rounded-full font-semibold bg-sky-500 text-zinc-950",
+                    expanded
+                      ? "min-w-[18px] h-[18px] px-1 text-[10px]"
+                      : "absolute -top-1 -right-1 min-w-[16px] h-4 px-1 text-[10px] ring-2 ring-[#09090b]",
+                  )}
+                >
+                  {sftpTabCount}
+                </span>
+              )}
+            </button>,
           )}
         </div>
 
@@ -344,7 +394,9 @@ const SaasLeftNavDrawer = memo(function SaasLeftNavDrawer() {
               </div>
               {expanded && (
                 <span className="text-[11px] font-mono text-zinc-400 truncate">
-                  {connectedSshCount > 0 ? `${connectedSshCount} tunnel${connectedSshCount === 1 ? "" : "s"} live` : "0 active tunnels"}
+                  {connectedSshCount > 0
+                    ? `${connectedSshCount} tunnel${connectedSshCount === 1 ? "" : "s"} live`
+                    : "0 active tunnels"}
                 </span>
               )}
             </div>,

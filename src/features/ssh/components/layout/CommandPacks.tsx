@@ -92,8 +92,8 @@ const CategoryCard = memo(function CategoryCard({
           {isExpanded ? "▾" : "▸"}
         </button>
         <Terminal className="w-3.5 h-3.5 shrink-0 text-sky-400" />
-        <span className="text-xs font-medium text-zinc-100 truncate">{cat.category}</span>
-        <span className="ml-auto mr-1 text-[10px] font-mono text-zinc-500 shrink-0">
+        <span className="text-xs font-medium text-[var(--drawer-fg,#f4f4f5)] truncate">{cat.category}</span>
+        <span className="ml-auto mr-1 text-[10px] font-mono text-[var(--drawer-muted,#a1a1aa)] shrink-0">
           {cat.files.length} {cat.files.length === 1 ? "file" : "files"}
         </span>
 
@@ -528,14 +528,14 @@ const CommandPacks = memo(function CommandPacks() {
   }
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-[#0b0c10]">
+    <div className="flex flex-col h-full overflow-hidden bg-[var(--drawer-bg,#0b0c10)] text-[var(--drawer-fg,#f4f4f5)]">
       <SaasDrawerHeader
-        icon={<Package className="h-3.5 w-3.5 text-sky-400" />}
+        icon={<Package className="h-3.5 w-3.5" style={{ color: "var(--drawer-cyan, #38bdf8)" }} />}
         title="Command Packs"
         subtitle="Ghost-text CLI completions"
         badge={
           contextEngineVersion ? (
-            <span className="rounded-md border border-white/[0.08] bg-white/[0.04] px-1.5 py-px font-mono text-[10px] text-zinc-400">
+            <span className="rounded-md border border-[var(--drawer-border,rgba(255,255,255,0.08))] bg-[var(--drawer-surface,rgba(255,255,255,0.04))] px-1.5 py-px font-mono text-[10px] text-[var(--drawer-muted,#a1a1aa)]">
               v{contextEngineVersion}
             </span>
           ) : undefined

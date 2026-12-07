@@ -88,14 +88,23 @@ export const Footer = () => {
 
       <section className="container pb-14 text-center">
         <p className="text-sm text-muted-foreground">
-          &copy; {new Date().getFullYear()} Terminus Web &mdash; Crafted by{" "}
+          &copy; {new Date().getFullYear()} Terminus Web &mdash; Powered &amp; created by{" "}
+          <a
+            rel="noreferrer noopener"
+            href="https://enjoys.in"
+            target="_blank"
+            className="text-primary font-medium transition-all border-primary hover:border-b"
+          >
+            Enjoys Inc
+          </a>{" "}
+          &bull; Maintained by{" "}
           <a
             rel="noreferrer noopener"
             href="https://github.com/Mullayam"
             target="_blank"
-            className="text-primary transition-all border-primary hover:border-b-2"
+            className="text-primary font-medium transition-all border-primary hover:border-b"
           >
-            Enjoys &bull; Mullayam
+            Mullayam
           </a>
         </p>
       </section>

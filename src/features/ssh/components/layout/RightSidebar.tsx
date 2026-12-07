@@ -1,8 +1,9 @@
-import { memo, useEffect } from "react";
+import { memo, useEffect, useMemo } from "react";
 import { useTabStore } from "@/store/rightSidebarTabStore";
 import { useCommandStore } from "@/store";
+import { useSessionTheme } from "@/hooks/useSessionTheme";
 import { getInstalledCategories } from "@/lib/context-engine/contextEngineStorage";
-import { SaasDrawerContainer } from "@/components/common/SaasDrawer";
+import { buildDrawerThemeVars, SaasDrawerContainer } from "@/components/common/SaasDrawer";
 
 import { CommandList } from "./CommandList";
 import CommandHistory from "./CommandHistory";
@@ -44,6 +45,8 @@ export const RightSidebar = memo(function RightSidebar({
   const storeOpen = useTabStore((s) => s.rightSidebarOpen);
   const checkForUpdate = useTabStore((s) => s.checkForUpdate);
   const setInstalledPacksCount = useTabStore((s) => s.setInstalledPacksCount);
+  const { colors } = useSessionTheme();
+  const themeStyle = useMemo(() => buildDrawerThemeVars(colors as Record<string, string>), [colors]);
 
   const isOpen = propOpen ?? storeOpen;
 
@@ -63,6 +66,7 @@ export const RightSidebar = memo(function RightSidebar({
       side="right"
       widthClass="w-96 max-w-[92vw]"
       unmountOnClose
+      style={themeStyle}
       aria-label="Workspace tools drawer"
     >
       <TabContainer>

@@ -227,9 +227,12 @@ const AIChatPanel = memo(function AIChatPanel({ sessionId }: AIChatPanelProps) {
   return (
     <>
     <div
-      className="absolute inset-y-0 right-0 z-[35] flex flex-col overflow-hidden transition-transform duration-200 ease-out border-l border-white/[0.08] bg-[#0b0c10]/95 backdrop-blur-xl shadow-[-16px_0_40px_-12px_rgba(0,0,0,0.75)] themed-scrollbar"
+      className="absolute inset-y-0 right-0 z-[35] flex flex-col overflow-hidden transition-transform duration-200 ease-out border-l backdrop-blur-xl shadow-[-16px_0_40px_-12px_rgba(0,0,0,0.75)] themed-scrollbar"
       style={{
         width: 'min(500px, 100%)',
+        backgroundColor: `${colors.background}f5`,
+        color: colors.foreground,
+        borderLeftColor: `${colors.foreground}1c`,
         '--sb-thumb': `${colors.foreground}30`,
         '--sb-thumb-hover': `${colors.foreground}50`,
         '--sb-track': `${colors.foreground}08`,
@@ -237,25 +240,43 @@ const AIChatPanel = memo(function AIChatPanel({ sessionId }: AIChatPanelProps) {
     >
       {/* ── Header ── */}
       <div
-        className="flex items-center justify-between px-4 py-3 shrink-0 border-b"
-        style={{ borderColor: `${colors.foreground}12` }}
+        className="flex items-center justify-between gap-2 px-3.5 py-2.5 shrink-0 border-b"
+        style={{
+          borderColor: `${colors.foreground}16`,
+          backgroundColor: `${colors.foreground}06`,
+        }}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div
-            className="w-7 h-7 rounded-lg flex items-center justify-center"
-            style={{ background: `linear-gradient(135deg, ${colors.cyan}30, ${colors.blue}30)` }}
+            className="w-7 h-7 rounded-lg border flex items-center justify-center shrink-0"
+            style={{
+              background: `linear-gradient(135deg, ${colors.cyan}25, ${colors.blue}25)`,
+              borderColor: `${colors.cyan}40`,
+            }}
           >
             <Bot size={14} style={{ color: colors.cyan }} />
           </div>
-          <div>
-            <span className="text-sm font-medium" style={{ color: colors.foreground }}>
-              AI Assistant
-            </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[13px] font-semibold tracking-tight truncate" style={{ color: colors.foreground }}>
+                AI Assistant
+              </span>
+              <span
+                className="rounded border px-1 py-px text-[9px] font-mono uppercase"
+                style={{
+                  borderColor: `${colors.cyan}35`,
+                  backgroundColor: `${colors.cyan}14`,
+                  color: colors.cyan,
+                }}
+              >
+                Copilot
+              </span>
+            </div>
             <span
-              className="block text-[10px] leading-tight"
-              style={{ color: `${colors.foreground}50` }}
+              className="block text-[10px] font-mono leading-tight truncate"
+              style={{ color: `${colors.foreground}65` }}
             >
-              Terminal • {sessionId.slice(0, 8)}
+              Session {sessionId.slice(0, 8)}
             </span>
           </div>
         </div>
@@ -270,35 +291,46 @@ const AIChatPanel = memo(function AIChatPanel({ sessionId }: AIChatPanelProps) {
           colors={colors as Record<string, string>}
         />
 
-        <div className="flex items-center gap-1">
-          {/* Open the v2 sandbox (mock agent — does not touch the terminal) */}
+        <div className="flex items-center gap-1 shrink-0">
+          {/* Open the v2 sandbox */}
           <button
+            type="button"
             onClick={() => setV2Open(true)}
-            className="p-1.5 rounded transition-colors hover:bg-white/10"
-            title="Open AI Agent v2 (sandbox — mock, not wired to the terminal)"
+            className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-semibold transition-colors hover:opacity-90"
+            style={{
+              borderColor: `${colors.magenta}40`,
+              backgroundColor: `${colors.magenta}15`,
+              color: colors.magenta,
+            }}
+            title="Open AI Agent v2"
           >
-            <FlaskConical size={13} style={{ color: colors.magenta }} />
+            <FlaskConical size={11} />
+            <span>v2</span>
           </button>
-          {/* Server agent — backend proposes commands, this client runs them */}
+          {/* Server agent toggle */}
           <button
+            type="button"
             onClick={handleToggleAgentMode}
-            className="p-1.5 rounded transition-colors hover:bg-white/10 relative"
+            className="p-1.5 rounded-md border transition-colors relative"
+            style={{
+              borderColor: agentConfig.enabled ? `${colors.cyan}45` : "transparent",
+              backgroundColor: agentConfig.enabled ? `${colors.cyan}18` : "transparent",
+            }}
             title={agentConfig.enabled
               ? 'Agent mode ON — backend plans, commands run here with your approval'
               : 'Agent mode OFF — click to enable the server-driven agent'}
           >
-            <Bot size={13} style={{ color: agentConfig.enabled ? colors.cyan : `${colors.foreground}60` }} />
-            {agentConfig.enabled && (
-              <span
-                className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full"
-                style={{ backgroundColor: colors.cyan }}
-              />
-            )}
+            <Bot size={13} style={{ color: agentConfig.enabled ? colors.cyan : `${colors.foreground}80` }} />
           </button>
-          {/* Auto-allow toggle — like VS Code Copilot's shield button */}
+          {/* Auto-execute toggle */}
           <button
+            type="button"
             onClick={handleToggleAutoExecute}
-            className="p-1.5 rounded transition-colors hover:bg-white/10 relative group"
+            className="p-1.5 rounded-md border transition-colors relative"
+            style={{
+              borderColor: autoExecute ? `${colors.green}45` : "transparent",
+              backgroundColor: autoExecute ? `${colors.green}18` : "transparent",
+            }}
             title={autoExecute
               ? 'Auto-execute ON — AI will run commands automatically this session'
               : 'Auto-execute OFF — Click to allow AI to run commands automatically'}
@@ -306,32 +338,28 @@ const AIChatPanel = memo(function AIChatPanel({ sessionId }: AIChatPanelProps) {
             {autoExecute ? (
               <ShieldCheck size={13} style={{ color: colors.green }} />
             ) : (
-              <Shield size={13} style={{ color: `${colors.foreground}60` }} />
-            )}
-            {autoExecute && (
-              <span
-                className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full"
-                style={{ backgroundColor: colors.green }}
-              />
+              <Shield size={13} style={{ color: `${colors.foreground}80` }} />
             )}
           </button>
           <button
+            type="button"
             onClick={() => {
               clearSession(sessionId);
               clearAgentRuns(sessionId);
               clearAgentUsage(sessionId);
             }}
-            className="p-1.5 rounded hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-md hover:opacity-80 transition-opacity"
             title="Clear chat"
           >
-            <Trash2 size={13} style={{ color: `${colors.foreground}60` }} />
+            <Trash2 size={13} style={{ color: `${colors.foreground}75` }} />
           </button>
           <button
+            type="button"
             onClick={close}
-            className="p-1.5 rounded hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-md hover:opacity-80 transition-opacity"
             title="Close"
           >
-            <X size={14} style={{ color: `${colors.foreground}60` }} />
+            <X size={14} style={{ color: `${colors.foreground}85` }} />
           </button>
         </div>
       </div>

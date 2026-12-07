@@ -33,12 +33,12 @@ const HistoryRow = memo(function HistoryRow({
   return (
     <div style={style} className="px-3">
       <div
-        className="group flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors hover:bg-white/[0.04] border border-transparent hover:border-white/[0.06] overflow-hidden h-[34px]"
+        className="group flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors hover:bg-[var(--drawer-surface-hover,rgba(255,255,255,0.05))] border border-transparent hover:border-[var(--drawer-border,rgba(255,255,255,0.08))] overflow-hidden h-[34px]"
         title="Double-click to paste into terminal"
         onDoubleClick={() => pasteCommand(cmd)}
       >
-        <Terminal className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
-        <span className="w-0 flex-grow text-xs font-mono text-zinc-300 truncate select-none" title={cmd}>
+        <Terminal className="h-3.5 w-3.5 shrink-0 text-[var(--drawer-muted,#a1a1aa)]" />
+        <span className="w-0 flex-grow text-xs font-mono text-[var(--drawer-fg,#f4f4f5)] truncate select-none" title={cmd}>
           {cmd}
         </span>
         <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -119,7 +119,7 @@ const CommandHistory = memo(function CommandHistory() {
 
   if (!activeTabId || !host) {
     return (
-      <div className="p-4 h-full flex items-center justify-center bg-[#0b0c10]">
+      <div className="p-4 h-full flex items-center justify-center bg-[var(--drawer-bg,#0b0c10)]">
         <SaasDrawerEmptyState
           icon={<History className="h-4 w-4" />}
           title="No active SSH session"
@@ -131,13 +131,13 @@ const CommandHistory = memo(function CommandHistory() {
   }
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-[#0b0c10]">
+    <div className="flex flex-col h-full overflow-hidden bg-[var(--drawer-bg,#0b0c10)] text-[var(--drawer-fg,#f4f4f5)]">
       <SaasDrawerHeader
-        icon={<History className="h-3.5 w-3.5 text-sky-400" />}
+        icon={<History className="h-3.5 w-3.5" style={{ color: "var(--drawer-cyan, #38bdf8)" }} />}
         title="Shell History"
         subtitle={host}
         badge={
-          <span className="rounded-md border border-white/[0.08] bg-white/[0.04] px-1.5 py-px font-mono text-[10px] tabular-nums text-zinc-400">
+          <span className="rounded-md border border-[var(--drawer-border,rgba(255,255,255,0.08))] bg-[var(--drawer-surface,rgba(255,255,255,0.04))] px-1.5 py-px font-mono text-[10px] tabular-nums text-[var(--drawer-muted,#a1a1aa)]">
             {filtered.length}
           </span>
         }

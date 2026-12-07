@@ -121,13 +121,13 @@ const TerminalShare = memo(function TerminalShare() {
   };
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-[#0b0c10]">
+    <div className="flex flex-col h-full overflow-hidden bg-[var(--drawer-bg,#0b0c10)] text-[var(--drawer-fg,#f4f4f5)]">
       <SaasDrawerHeader
-        icon={<Globe className="h-3.5 w-3.5 text-emerald-400" />}
+        icon={<Globe className="h-3.5 w-3.5" style={{ color: "var(--drawer-accent, #10b981)" }} />}
         title="Terminal Sharing"
         subtitle="Live multiplayer session access"
         badge={
-          <span className="rounded-md border border-white/[0.08] bg-white/[0.04] px-1.5 py-px font-mono text-[10px] text-zinc-400">
+          <span className="rounded-md border border-[var(--drawer-border,rgba(255,255,255,0.08))] bg-[var(--drawer-surface,rgba(255,255,255,0.04))] px-1.5 py-px font-mono text-[10px] text-[var(--drawer-muted,#a1a1aa)]">
             {otherUsers.length}
           </span>
         }
@@ -138,7 +138,7 @@ const TerminalShare = memo(function TerminalShare() {
             size="sm"
             onClick={handleCopySessionLink}
             disabled={!activeTabId}
-            className="h-7 gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 text-[11px] text-zinc-200 hover:bg-white/[0.07]"
+            className="h-7 gap-1.5 rounded-md border border-[var(--drawer-border,rgba(255,255,255,0.08))] bg-[var(--drawer-surface,rgba(255,255,255,0.03))] px-2 text-[11px] text-[var(--drawer-fg,#f4f4f5)] hover:bg-[var(--drawer-surface-hover,rgba(255,255,255,0.07))]"
           >
             {isCopied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
             <span>{isCopied ? "Copied" : "Copy URL"}</span>

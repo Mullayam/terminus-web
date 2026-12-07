@@ -125,8 +125,8 @@ const BuiltInPanelRow = memo(function BuiltInPanelRow({
         {icon}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium text-zinc-100 truncate">{label}</p>
-        <p className="truncate text-[11px] text-zinc-500">{description}</p>
+        <p className="text-xs font-medium text-[var(--drawer-fg,#f4f4f5)] truncate">{label}</p>
+        <p className="truncate text-[11px] text-[var(--drawer-muted,#a1a1aa)]">{description}</p>
       </div>
       <span
         className={cn(
@@ -174,9 +174,9 @@ const WidgetCenter = memo(function WidgetCenter() {
   }, [load]);
 
   const inputCls =
-    "w-full rounded-lg border border-white/[0.09] bg-white/[0.03] px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 outline-none focus:border-emerald-500/40";
-  const selectCls = `${inputCls} bg-[#111217]`;
-  const labelCls = "block text-[11px] font-medium text-zinc-400 mb-1";
+    "w-full rounded-lg border border-[var(--drawer-border,rgba(255,255,255,0.1))] bg-[var(--drawer-surface,rgba(255,255,255,0.03))] px-2.5 py-1.5 text-xs text-[var(--drawer-fg,#f4f4f5)] placeholder:text-[var(--drawer-muted,#a1a1aa)] outline-none";
+  const selectCls = `${inputCls} bg-[var(--drawer-bg,#111217)]`;
+  const labelCls = "block text-[11px] font-medium text-[var(--drawer-muted,#a1a1aa)] mb-1";
 
   const startAdd = useCallback(() => {
     setEditingId(null);
@@ -236,7 +236,7 @@ const WidgetCenter = memo(function WidgetCenter() {
   if (mode === "form") {
     const canSave = form.name.trim().length > 0 && form.command.trim().length > 0;
     return (
-      <div className="flex flex-col h-full overflow-hidden bg-[#0b0c10]">
+      <div className="flex flex-col h-full overflow-hidden bg-[var(--drawer-bg,#0b0c10)] text-[var(--drawer-fg,#f4f4f5)]">
         <SaasDrawerHeader
           icon={
             <button
@@ -528,7 +528,7 @@ const WidgetCenter = memo(function WidgetCenter() {
   }
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-[#0b0c10]">
+    <div className="flex flex-col h-full overflow-hidden bg-[var(--drawer-bg,#0b0c10)] text-[var(--drawer-fg,#f4f4f5)]">
       <SaasDrawerHeader
         icon={<Boxes className="h-3.5 w-3.5 text-amber-400" />}
         title="Widget Center"
@@ -542,8 +542,8 @@ const WidgetCenter = memo(function WidgetCenter() {
               className={cn(
                 "flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition-colors",
                 dashboard
-                  ? "border-sky-500/40 bg-sky-500/15 text-sky-300"
-                  : "border-white/[0.08] bg-white/[0.03] text-zinc-300 hover:bg-white/[0.07]",
+                  ? "border-sky-500/40 bg-sky-500/15 text-sky-400"
+                  : "border-[var(--drawer-border,rgba(255,255,255,0.08))] bg-[var(--drawer-surface,rgba(255,255,255,0.03))] text-[var(--drawer-fg,#f4f4f5)] hover:bg-[var(--drawer-surface-hover,rgba(255,255,255,0.07))]",
               )}
             >
               <LayoutGrid size={12} /> Grid
@@ -551,7 +551,7 @@ const WidgetCenter = memo(function WidgetCenter() {
             <button
               type="button"
               onClick={startAdd}
-              className="flex h-7 items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/25 transition-colors"
+              className="flex h-7 items-center gap-1 rounded-md border border-emerald-500/35 bg-emerald-500/15 px-2 text-[11px] font-medium text-emerald-400 hover:bg-emerald-500/25 transition-colors"
             >
               <Plus size={12} /> Add
             </button>

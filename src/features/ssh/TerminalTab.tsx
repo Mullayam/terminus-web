@@ -357,10 +357,10 @@ export default function TerminalTab({ sessionId }: Props) {
 
                                 <div className="flex flex-row items-center gap-3 font-mono">
                                     <span className="opacity-80">Host: <a href={`http://${sessions[sessionId].host}`}
-                                        target="_blank" rel="noopener noreferrer" className="text-zinc-100 hover:underline font-medium" >
+                                        target="_blank" rel="noopener noreferrer" className="hover:underline font-semibold" >
                                         {sessions[sessionId].host}</a></span>
                                     <span className="opacity-40">·</span>
-                                    <span className="opacity-80">User: <span className="text-zinc-100 font-medium">{sessions[sessionId].username}</span></span>
+                                    <span className="opacity-80">User: <span className="font-semibold">{sessions[sessionId].username}</span></span>
                                     <span className="opacity-40">·</span>
                                     <span className="opacity-80">SFTP: <span className={filesOpen ? 'text-sky-400 font-medium' : 'opacity-70'}>{filesOpen ? 'Open' : 'Closed'}</span></span>
                                     <StatusBarDiagnostics sessionId={sessionId} />

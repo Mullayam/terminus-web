@@ -1,9 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, ArrowLeft, Bot, Loader2, Send, Square, Trash2, Zap, ZapOff } from 'lucide-react';
-import { useSessionTheme } from '@/hooks/useSessionTheme';
-import { useAgentV2 } from './useAgentV2';
-import { TranscriptView } from './TranscriptView';
-import { ConfirmDialog } from './ConfirmDialog';
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowUpRight,
+  Bot,
+  Loader2,
+  Send,
+  Square,
+  Trash2,
+  Zap,
+  ZapOff,
+} from "lucide-react";
+import { useSessionTheme } from "@/hooks/useSessionTheme";
+import { useAgentV2 } from "./useAgentV2";
+import { TranscriptView } from "./TranscriptView";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 interface Props {
   sessionId: string;
@@ -18,28 +29,21 @@ const EXAMPLES = [
   "restart the nginx service",
 ];
 
-/**
- * AI Agent v2 — the full `/ai-agent` integration-guide UX (streamed MESSAGE,
- * COMMAND/OUTPUT chips, EXECUTE_TASK, the DANGEROUS → CONFIRM → reply flow,
- * auto-mode, model picker, stop). Wired to the REAL agent namespace: prompts,
- * confirmations and aborts run against the terminal's own PTY.
- */
-/** Rough luminance of a #rrggbb color → pick a native control color-scheme. */
-function schemeFor(bg: string): 'dark' | 'light' {
+function schemeFor(bg: string): "dark" | "light" {
   const m = /^#?([0-9a-f]{6})$/i.exec(bg.trim());
-  if (!m) return 'dark';
+  if (!m) return "dark";
   const n = parseInt(m[1], 16);
   const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-  return lum < 0.5 ? 'dark' : 'light';
+  return lum < 0.5 ? "dark" : "light";
 }
 
-export default function AgentPanelV2({ sessionId, open, onClose }: Props) {
+const AgentPanelV2 = memo(function AgentPanelV2({ sessionId, open, onClose }: Props) {
   const { colors } = useSessionTheme();
   const agent = useAgentV2(sessionId);
   const { transcript, running, confirm, autoMode, model, catalog, connected, error } = agent;
   const colorScheme = schemeFor(colors.background);
 
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const stickRef = useRef(true);
@@ -53,7 +57,7 @@ export default function AgentPanelV2({ sessionId, open, onClose }: Props) {
   useEffect(() => {
     const el = scrollRef.current;
     if (!el || !stickRef.current) return;
-    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [transcript, confirm, running]);
 
   useEffect(() => {
@@ -63,7 +67,7 @@ export default function AgentPanelV2({ sessionId, open, onClose }: Props) {
   const submit = useCallback(() => {
     const t = input.trim();
     if (!t || running) return;
-    setInput('');
+    setInput("");
     agent.sendPrompt(t);
   }, [input, running, agent]);
 
@@ -71,71 +75,128 @@ export default function AgentPanelV2({ sessionId, open, onClose }: Props) {
 
   return (
     <div
-      className="fixed right-0 top-14 bottom-12 z-40 flex flex-col overflow-hidden animate-in slide-in-from-right themed-scrollbar"
-      style={{
-        width: '500px',
-        backgroundColor: colors.background,
-        borderLeftWidth: 1,
-        borderLeftColor: `${colors.foreground}15`,
-        boxShadow: `-4px 0 24px ${colors.background}80`,
-        '--sb-thumb': `${colors.foreground}30`,
-        '--sb-thumb-hover': `${colors.foreground}50`,
-        '--sb-track': `${colors.foreground}08`,
-      } as React.CSSProperties}
+      className="absolute inset-y-0 right-0 z-[45] flex flex-col overflow-hidden border-l backdrop-blur-xl shadow-[-16px_0_40px_-12px_rgba(0,0,0,0.75)] themed-scrollbar"
+      style={
+        {
+          width: "min(500px, 100%)",
+          backgroundColor: `${colors.background}f5`,
+          color: colors.foreground,
+          borderLeftColor: `${colors.foreground}1c`,
+          "--sb-thumb": `${colors.foreground}30`,
+          "--sb-thumb-hover": `${colors.foreground}50`,
+          "--sb-track": `${colors.foreground}08`,
+        } as React.CSSProperties
+      }
     >
-      {/* ── Header ── */}
-      <div className="flex items-center gap-2 px-3 py-3 shrink-0 border-b" style={{ borderColor: `${colors.foreground}12` }}>
-        <button onClick={onClose} className="p-1.5 rounded hover:bg-white/10 transition-colors" title="Back to AI chat">
-          <ArrowLeft size={15} style={{ color: `${colors.foreground}80` }} />
+      {/* ── SaaS Header ── */}
+      <div
+        className="flex items-center gap-2.5 px-3.5 py-2.5 shrink-0 border-b"
+        style={{
+          borderColor: `${colors.foreground}16`,
+          backgroundColor: `${colors.foreground}06`,
+        }}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex h-7 w-7 items-center justify-center rounded-lg border transition-colors hover:opacity-90"
+          style={{
+            borderColor: `${colors.foreground}16`,
+            backgroundColor: `${colors.foreground}08`,
+            color: colors.foreground,
+          }}
+          title="Back to AI chat"
+        >
+          <ArrowLeft size={14} />
         </button>
-        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${colors.magenta}30, ${colors.blue}30)` }}>
+
+        <div
+          className="w-7 h-7 rounded-lg border flex items-center justify-center shrink-0"
+          style={{
+            background: `linear-gradient(135deg, ${colors.magenta}28, ${colors.blue}28)`,
+            borderColor: `${colors.magenta}45`,
+          }}
+        >
           <Bot size={14} style={{ color: colors.magenta }} />
         </div>
+
         <div className="min-w-0">
-          <span className="text-sm font-medium flex items-center gap-1.5" style={{ color: colors.foreground }}>
-            AI Agent
-            <span className="text-[9px] font-semibold px-1 py-px rounded" style={{ backgroundColor: `${colors.magenta}22`, color: colors.magenta }}>
-              v2
+          <div className="flex items-center gap-1.5">
+            <span className="text-[13px] font-semibold tracking-tight" style={{ color: colors.foreground }}>
+              AI Agent
             </span>
-          </span>
-          <span className="block text-[10px] leading-tight truncate" style={{ color: `${colors.foreground}50` }}>
-            {sessionId.slice(0, 8)} • live
+            <span
+              className="text-[9px] font-mono font-semibold px-1.5 py-px rounded border uppercase"
+              style={{
+                backgroundColor: `${colors.magenta}1c`,
+                borderColor: `${colors.magenta}40`,
+                color: colors.magenta,
+              }}
+            >
+              v2 Live
+            </span>
+          </div>
+          <span
+            className="block text-[10px] font-mono leading-tight truncate"
+            style={{ color: `${colors.foreground}65` }}
+          >
+            Session {sessionId.slice(0, 8)} • PTY Agent
           </span>
         </div>
 
         <div className="ml-auto flex items-center gap-1">
           <button
+            type="button"
             onClick={() => agent.setAutoMode(!autoMode)}
-            className="p-1.5 rounded transition-colors hover:bg-white/10 relative"
-            title={autoMode ? 'Auto-mode ON — confirm-tier runs without asking (blocked still asks)' : 'Auto-mode OFF — every dangerous command asks'}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] font-medium transition-colors"
+            style={{
+              borderColor: autoMode ? `${colors.green}45` : `${colors.foreground}18`,
+              backgroundColor: autoMode ? `${colors.green}18` : `${colors.foreground}06`,
+              color: autoMode ? colors.green : `${colors.foreground}90`,
+            }}
+            title={
+              autoMode
+                ? "Auto-mode ON — confirm-tier runs without asking (blocked still asks)"
+                : "Auto-mode OFF — dangerous commands require approval"
+            }
           >
-            {autoMode ? <Zap size={13} style={{ color: colors.green }} /> : <ZapOff size={13} style={{ color: `${colors.foreground}60` }} />}
-            {autoMode && <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full" style={{ backgroundColor: colors.green }} />}
+            {autoMode ? <Zap size={11} /> : <ZapOff size={11} />}
+            <span>Auto</span>
           </button>
-          <button onClick={agent.clear} className="p-1.5 rounded hover:bg-white/10 transition-colors" title="Clear transcript">
-            <Trash2 size={13} style={{ color: `${colors.foreground}60` }} />
+          <button
+            type="button"
+            onClick={agent.clear}
+            className="p-1.5 rounded-md hover:opacity-80 transition-opacity"
+            title="Clear transcript"
+          >
+            <Trash2 size={13} style={{ color: `${colors.foreground}75` }} />
           </button>
         </div>
       </div>
 
       {/* ── Model picker + live connection status ── */}
-      <div className="flex items-center gap-2 px-3 py-2 border-b shrink-0" style={{ borderColor: `${colors.foreground}10` }}>
+      <div
+        className="flex items-center gap-2 px-3.5 py-2 border-b shrink-0"
+        style={{
+          borderColor: `${colors.foreground}12`,
+          backgroundColor: `${colors.foreground}03`,
+        }}
+      >
         <select
           value={model}
           onChange={(e) => agent.setModel(e.target.value)}
           disabled={catalog.providers.length === 0}
-          className="text-[11px] rounded-md px-2 py-1 outline-none cursor-pointer disabled:opacity-60 max-w-[220px]"
+          className="text-[11px] rounded-lg px-2.5 py-1 outline-none cursor-pointer disabled:opacity-60 max-w-[230px]"
           style={{
             backgroundColor: colors.background,
             color: colors.foreground,
-            border: `1px solid ${colors.foreground}26`,
-            // keep the native dropdown list readable (not white-on-white)
+            border: `1px solid ${colors.foreground}24`,
             colorScheme,
           }}
         >
           {!model && (
             <option value="" style={{ backgroundColor: colors.background, color: colors.foreground }}>
-              {catalog.providers.length ? 'Default model' : 'Loading models…'}
+              {catalog.providers.length ? "Default model" : "Loading models…"}
             </option>
           )}
           {catalog.providers.map((p) => {
@@ -147,7 +208,12 @@ export default function AgentPanelV2({ sessionId, open, onClose }: Props) {
                 style={{ backgroundColor: colors.background, color: colors.foreground }}
               >
                 {p.models.map((m) => (
-                  <option key={m.id} value={m.id} disabled={!configured} style={{ backgroundColor: colors.background, color: colors.foreground }}>
+                  <option
+                    key={m.id}
+                    value={m.id}
+                    disabled={!configured}
+                    style={{ backgroundColor: colors.background, color: colors.foreground }}
+                  >
                     {m.label}
                   </option>
                 ))}
@@ -155,20 +221,32 @@ export default function AgentPanelV2({ sessionId, open, onClose }: Props) {
             );
           })}
         </select>
-        <span className="ml-auto flex items-center gap-1.5 text-[10px]" style={{ color: `${colors.foreground}70` }}>
+
+        <span
+          className="ml-auto inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-mono"
+          style={{
+            borderColor: connected ? `${colors.green}35` : `${colors.red}35`,
+            backgroundColor: connected ? `${colors.green}12` : `${colors.red}12`,
+            color: connected ? colors.green : colors.brightRed || colors.red,
+          }}
+        >
           <span
             className="w-1.5 h-1.5 rounded-full"
             style={{ backgroundColor: connected ? colors.green : colors.brightRed || colors.red }}
           />
-          {connected ? 'connected' : 'connecting…'}
+          {connected ? "connected" : "connecting…"}
         </span>
       </div>
 
       {/* ── Error strip ── */}
       {error && (
         <div
-          className="flex items-center gap-1.5 px-3 py-1.5 border-b shrink-0 text-[11px]"
-          style={{ borderColor: `${colors.red}30`, backgroundColor: `${colors.red}12`, color: colors.foreground }}
+          className="flex items-center gap-1.5 px-3.5 py-1.5 border-b shrink-0 text-[11px]"
+          style={{
+            borderColor: `${colors.red}30`,
+            backgroundColor: `${colors.red}14`,
+            color: colors.foreground,
+          }}
         >
           <AlertCircle size={12} style={{ color: colors.brightRed || colors.red }} />
           <span className="truncate">{error}</span>
@@ -176,30 +254,53 @@ export default function AgentPanelV2({ sessionId, open, onClose }: Props) {
       )}
 
       {/* ── Transcript ── */}
-      <div ref={scrollRef} onScroll={handleScroll} className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-3 relative">
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        className="flex-1 overflow-y-auto overflow-x-hidden px-3.5 py-3 relative"
+      >
         {transcript.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center px-6">
-            <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-3" style={{ background: `linear-gradient(135deg, ${colors.magenta}26, ${colors.blue}26)` }}>
+          <div className="h-full flex flex-col items-center justify-center text-center px-4">
+            <div
+              className="w-12 h-12 rounded-2xl border flex items-center justify-center mb-3 shadow-lg"
+              style={{
+                background: `linear-gradient(135deg, ${colors.magenta}22, ${colors.blue}22)`,
+                borderColor: `${colors.magenta}38`,
+              }}
+            >
               <Bot size={20} style={{ color: colors.magenta }} />
             </div>
-            <p className="text-[13px] font-medium" style={{ color: colors.foreground }}>
+            <p className="text-sm font-semibold tracking-tight" style={{ color: colors.foreground }}>
               AI Agent v2
             </p>
-            <p className="text-[11px] mt-1 mb-4 max-w-[280px]" style={{ color: `${colors.foreground}70` }}>
-              Runs tasks on this terminal's session. It streams its plan, executes commands, and pauses for your approval on anything destructive.
+            <p
+              className="text-xs mt-1 mb-4 max-w-[290px] leading-relaxed"
+              style={{ color: `${colors.foreground}80` }}
+            >
+              Executes multi-step server tasks directly on your PTY stream and pauses for approval on destructive commands.
             </p>
-            <div className="flex flex-col gap-1.5 w-full max-w-[300px]">
+            <div className="flex flex-col gap-1.5 w-full max-w-[330px]">
               {EXAMPLES.map((ex) => (
                 <button
+                  type="button"
                   key={ex}
                   onClick={() => {
                     setInput(ex);
                     inputRef.current?.focus();
                   }}
-                  className="text-left text-[11.5px] rounded-md px-2.5 py-1.5 transition-colors hover:bg-white/5"
-                  style={{ color: `${colors.foreground}cc`, border: `1px solid ${colors.foreground}14` }}
+                  className="group flex items-center justify-between gap-2 text-left text-[11.5px] rounded-xl px-3 py-2 border transition-all hover:-translate-y-px"
+                  style={{
+                    color: `${colors.foreground}cc`,
+                    borderColor: `${colors.foreground}16`,
+                    backgroundColor: `${colors.foreground}07`,
+                  }}
                 >
-                  {ex}
+                  <span className="truncate">{ex}</span>
+                  <ArrowUpRight
+                    size={12}
+                    className="shrink-0 opacity-40 group-hover:opacity-100 transition-opacity"
+                    style={{ color: colors.magenta }}
+                  />
                 </button>
               ))}
             </div>
@@ -207,7 +308,7 @@ export default function AgentPanelV2({ sessionId, open, onClose }: Props) {
         ) : (
           <>
             <TranscriptView items={transcript} colors={colors as Record<string, string>} />
-            {running && !confirm && transcript[transcript.length - 1]?.type !== 'message' && (
+            {running && !confirm && transcript[transcript.length - 1]?.type !== "message" && (
               <div className="flex items-start gap-2 mt-2.5">
                 <div
                   className="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
@@ -216,8 +317,12 @@ export default function AgentPanelV2({ sessionId, open, onClose }: Props) {
                   <Bot size={12} style={{ color: colors.magenta }} />
                 </div>
                 <div
-                  className="rounded-lg px-3 py-2 text-xs flex items-center gap-1.5"
-                  style={{ backgroundColor: `${colors.foreground}08`, color: `${colors.foreground}70` }}
+                  className="rounded-xl border px-3 py-2 text-xs flex items-center gap-1.5"
+                  style={{
+                    backgroundColor: `${colors.foreground}08`,
+                    borderColor: `${colors.foreground}14`,
+                    color: `${colors.foreground}90`,
+                  }}
                 >
                   <Loader2 size={12} className="animate-spin" />
                   <span>Thinking…</span>
@@ -227,53 +332,77 @@ export default function AgentPanelV2({ sessionId, open, onClose }: Props) {
           </>
         )}
 
-        {/* ── Confirmation overlay ── */}
-        {confirm && <ConfirmDialog request={confirm} colors={colors as Record<string, string>} onReply={agent.replyConfirm} />}
+        {confirm && (
+          <ConfirmDialog
+            request={confirm}
+            colors={colors as Record<string, string>}
+            onReply={agent.replyConfirm}
+          />
+        )}
       </div>
 
       {/* ── Composer ── */}
-      <div className="shrink-0 border-t px-3 py-3" style={{ borderColor: `${colors.foreground}12` }}>
-        <div className="flex items-end gap-2 rounded-lg px-2.5 py-2" style={{ backgroundColor: `${colors.foreground}0a`, border: `1px solid ${colors.foreground}18` }}>
+      <div
+        className="shrink-0 border-t px-3.5 py-3"
+        style={{
+          borderColor: `${colors.foreground}16`,
+          backgroundColor: `${colors.foreground}04`,
+        }}
+      >
+        <div
+          className="flex items-end gap-2 rounded-xl px-3 py-2 border"
+          style={{
+            backgroundColor: `${colors.foreground}08`,
+            borderColor: `${colors.foreground}20`,
+          }}
+        >
           <textarea
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
+              if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 submit();
               }
             }}
             rows={1}
-            placeholder={running ? 'Agent is working…' : 'Ask the agent to do something…'}
-            className="flex-1 bg-transparent resize-none outline-none text-[12.5px] max-h-28"
+            placeholder={running ? "Agent is working…" : "Ask Agent v2 to execute a server task…"}
+            className="flex-1 bg-transparent resize-none outline-none text-xs max-h-28 min-h-[22px]"
             style={{ color: colors.foreground }}
           />
           {running ? (
             <button
+              type="button"
               onClick={agent.abort}
-              className="shrink-0 flex items-center justify-center w-7 h-7 rounded-md transition-opacity hover:opacity-90"
+              className="shrink-0 flex items-center justify-center w-7 h-7 rounded-lg transition-opacity hover:opacity-90"
               style={{ backgroundColor: colors.brightRed || colors.red, color: colors.background }}
               title="Stop (@@AI_AGENT_ABORT)"
             >
-              <Square size={13} />
+              <Square size={12} />
             </button>
           ) : (
             <button
+              type="button"
               onClick={submit}
               disabled={!input.trim()}
-              className="shrink-0 flex items-center justify-center w-7 h-7 rounded-md transition-opacity disabled:opacity-40"
-              style={{ backgroundColor: colors.cyan, color: colors.background }}
+              className="shrink-0 flex items-center justify-center w-7 h-7 rounded-lg transition-all disabled:opacity-35"
+              style={{
+                backgroundColor: input.trim() ? colors.magenta : `${colors.foreground}15`,
+                color: input.trim() ? colors.background : `${colors.foreground}60`,
+              }}
               title="Send (@@AI_AGENT_PROMPT)"
             >
               <Send size={13} />
             </button>
           )}
         </div>
-        <p className="text-[9.5px] mt-1.5 px-1" style={{ color: `${colors.foreground}45` }}>
-          Enter to send · Shift+Enter for newline · {autoMode ? 'auto-mode on' : 'auto-mode off'}
+        <p className="text-[10px] mt-1.5 text-center" style={{ color: `${colors.foreground}55` }}>
+          Enter to send · Shift+Enter for newline · {autoMode ? "Auto-mode active" : "Interactive confirmation"}
         </p>
       </div>
     </div>
   );
-}
+});
+
+export default AgentPanelV2;

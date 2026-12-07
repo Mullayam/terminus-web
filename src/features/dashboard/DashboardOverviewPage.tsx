@@ -365,6 +365,40 @@ const SelectService = () => {
               </div>
             </div>
           </section>
+
+          <footer className="pt-3 pb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 border-t border-white/[0.06]">
+            <span>
+              Powered &amp; created by{" "}
+              <a
+                href="https://enjoys.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-zinc-300 hover:text-emerald-400 font-medium transition-colors"
+              >
+                Enjoys Inc
+              </a>
+            </span>
+            <span>
+              Maintained by{" "}
+              <a
+                href="https://github.com/Mullayam"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-400 hover:underline font-medium"
+              >
+                Mullayam
+              </a>
+              {" · "}
+              <a
+                href="https://github.com/Mullayam/terminus-web"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-zinc-400 hover:text-zinc-200 transition-colors"
+              >
+                GitHub
+              </a>
+            </span>
+          </footer>
         </div>
       </div>
     </div>
