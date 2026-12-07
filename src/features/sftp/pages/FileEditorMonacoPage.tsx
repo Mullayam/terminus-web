@@ -175,7 +175,7 @@ export default function FileEditorMonacoPage() {
     const [cursorLine, setCursorLine] = useState(1);
     const [cursorCol, setCursorCol] = useState(1);
     const [themeId, setThemeId] = useState<ThemeId>(
-        () => (localStorage.getItem("monaco-editor-theme") as ThemeId) ?? "one-dark",
+        () => (localStorage.getItem("monaco-editor-theme") as ThemeId) ?? "github-dark",
     );
 
     /* ── Terminal state (page-level, spans full width) ────── */

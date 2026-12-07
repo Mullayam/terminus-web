@@ -179,12 +179,22 @@ export const useChatStore = create<ChatState>((set, get) => ({
     set({ loadingProviders: true, error: null });
     try {
       const providers = await fetchProviders(baseUrl, hostId || undefined);
-      const firstAvailable = providers.find((p) => p.available);
-      set({
-        providers,
-        loadingProviders: false,
-        selectedProviderId: firstAvailable?.id ?? null,
-        selectedModelId: firstAvailable?.models?.[0]?.id ?? null,
+      const firstAvailable =
+        providers.find((p) => p.available !== false && p.models.length > 0) ??
+        providers.find((p) => p.models.length > 0) ??
+        providers[0];
+      set((s) => {
+        const currentProvider = providers.find((p) => p.id === s.selectedProviderId);
+        const keepCurrent =
+          currentProvider &&
+          currentProvider.available !== false &&
+          currentProvider.models.some((m) => m.id === s.selectedModelId);
+        return {
+          providers,
+          loadingProviders: false,
+          selectedProviderId: keepCurrent ? s.selectedProviderId : (firstAvailable?.id ?? null),
+          selectedModelId: keepCurrent ? s.selectedModelId : (firstAvailable?.models?.[0]?.id ?? null),
+        };
       });
     } catch (err: any) {
       set({

@@ -17,13 +17,17 @@ import type { ChatProvider, ChatRequest, ChatStreamChunk } from "./types";
 function buildUrl(baseUrl: string, path: string, hostId?: string): string {
     const base = `${baseUrl.replace(/\/$/, "")}${path}`;
     if (!hostId) return base;
-    const sep = base.includes("?") ? "&" : "?";
-    return `${base}${sep}user=${btoa(hostId)}`;
+    try {
+        const sep = base.includes("?") ? "&" : "?";
+        return `${base}${sep}user=${btoa(hostId)}`;
+    } catch {
+        return base;
+    }
 }
 
 /**
  * Fetch the list of available AI providers from the backend.
- * Endpoint: GET `{baseUrl}/ai/providers`
+ * Endpoint: GET `{baseUrl}/api/ai/providers`
  */
 export async function fetchProviders(baseUrl: string, hostId?: string): Promise<ChatProvider[]> {
     const url = buildUrl(baseUrl, "/api/ai/providers", hostId);
@@ -38,10 +42,22 @@ export async function fetchProviders(baseUrl: string, hostId?: string): Promise<
     }
 
     const data = await response.json();
-    // Normalize: backend may return { providers: [...] } or just [...]
-    if (Array.isArray(data.data)) return data.data;
-    if (data?.data?.providers && Array.isArray(data.data.providers)) return data.data.providers;
-    return [];
+    // Normalize across backend envelopes and preserve providers where `available` isn't explicitly false
+    const rawList: ChatProvider[] = Array.isArray(data?.data)
+        ? data.data
+        : Array.isArray(data?.data?.providers)
+          ? data.data.providers
+          : Array.isArray(data?.providers)
+            ? data.providers
+            : Array.isArray(data)
+              ? data
+              : [];
+
+    return rawList.map((p) => ({
+        ...p,
+        available: p.available !== false,
+        models: Array.isArray(p.models) ? p.models : [],
+    }));
 }
 
 /**

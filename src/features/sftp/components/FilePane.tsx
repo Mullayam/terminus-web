@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -803,28 +802,7 @@ export function FilePane({
                 </div>
               </div>
 
-              {/* Directory Telemetry Strip */}
-              <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-white/[0.05] bg-[#0b0c10] text-[11px] text-zinc-500 shrink-0">
-                <div className="flex items-center gap-2 font-mono">
-                  <span>
-                    {filteredFiles.filter((f: Partial<SFTP_FILES_LIST>) => f.type === "d").length} folders ·{" "}
-                    {filteredFiles.filter((f: Partial<SFTP_FILES_LIST>) => f.type !== "d").length} files
-                  </span>
-                  <span className="text-zinc-700">•</span>
-                  <button
-                    type="button"
-                    onClick={handleHiddenFilesFilter}
-                    className="hover:text-zinc-300 transition-colors"
-                  >
-                    Hidden: {showHiddenFiles ? "Visible" : "Hidden"}
-                  </button>
-                </div>
-                <span className="hidden sm:inline text-[10.5px] text-zinc-600">
-                  Drag &amp; drop files or folders anywhere to upload
-                </span>
-              </div>
-
-              <ScrollArea className="flex-grow relative bg-[#09090b]">
+              <div className="flex-1 min-h-0 relative overflow-auto bg-[#09090b]">
                 {loading ? (
                   <div className="absolute inset-0 bg-[#09090b]/80 backdrop-blur-sm flex flex-col items-center justify-center gap-2 z-10">
                     <Loader2 className="w-6 h-6 animate-spin text-sky-400" />
@@ -850,7 +828,7 @@ export function FilePane({
                     </div>
                   </div>
                 )}
-              </ScrollArea>
+              </div>
 
               {isExtracting && (
                 <div className="fixed bottom-5 right-4 z-[1000] flex items-center gap-2 rounded-xl border border-white/[0.09] bg-[#0f1014]/95 px-4 py-3 shadow-2xl backdrop-blur-xl">
