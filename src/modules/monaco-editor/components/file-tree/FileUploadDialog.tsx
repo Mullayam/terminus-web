@@ -114,20 +114,20 @@ export const FileUploadDialog = React.memo(function FileUploadDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className="sm:max-w-[440px]"
+        className="sm:max-w-[440px] rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.75)] backdrop-blur-xl"
         style={{
-          background: "var(--editor-sidebar-bg, #252526)",
-          border: "1px solid var(--editor-border, #3c3c3c)",
-          color: "var(--editor-fg, #cccccc)",
+          background: "var(--editor-sidebar-bg, #0b0c10)",
+          border: "1px solid var(--editor-border, rgba(255,255,255,0.08))",
+          color: "var(--editor-fg, #e4e4e7)",
         }}
       >
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-sm" style={{ color: "var(--editor-fg, #cccccc)" }}>
-            <Icon className="h-4 w-4 text-blue-400" />
+          <DialogTitle className="flex items-center gap-2 text-sm" style={{ color: "var(--editor-fg, #f4f4f5)" }}>
+            <Icon className="h-4 w-4" style={{ color: "var(--editor-accent, #10b981)" }} />
             {title}
           </DialogTitle>
-          <DialogDescription className="text-[11px]" style={{ color: "var(--editor-fg, #999)" }}>
-            Upload to <code className="text-blue-400">{targetDir}</code>
+          <DialogDescription className="text-[11px] opacity-65" style={{ color: "var(--editor-fg, #a1a1aa)" }}>
+            Upload to <code className="font-mono" style={{ color: "var(--editor-accent, #10b981)" }}>{targetDir}</code>
           </DialogDescription>
         </DialogHeader>
 
@@ -148,16 +148,16 @@ export const FileUploadDialog = React.memo(function FileUploadDialog({
           <button
             type="button"
             onClick={triggerPicker}
-            className="w-full flex flex-col items-center gap-2 border-2 border-dashed rounded-lg p-6 transition-colors"
+            className="w-full flex flex-col items-center gap-2 border-2 border-dashed rounded-xl p-6 transition-colors"
             style={{
-              borderColor: "var(--editor-border, #3c3c3c)",
-              color: "var(--editor-fg, #999)",
+              borderColor: "var(--editor-border, rgba(255,255,255,0.12))",
+              color: "var(--editor-fg, #a1a1aa)",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = "var(--editor-accent, #569cd6)";
+              e.currentTarget.style.borderColor = "var(--editor-accent, #10b981)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "var(--editor-border, #3c3c3c)";
+              e.currentTarget.style.borderColor = "var(--editor-border, rgba(255,255,255,0.12))";
             }}
           >
             <Icon className="h-8 w-8 opacity-50" />
@@ -169,8 +169,11 @@ export const FileUploadDialog = React.memo(function FileUploadDialog({
           {/* Selected files list */}
           {selectedFiles.length > 0 && (
             <div
-              className="max-h-32 overflow-auto rounded-md p-2 text-[11px] space-y-0.5"
-              style={{ background: "var(--editor-bg, #1e1e1e)" }}
+              className="max-h-32 overflow-auto rounded-xl p-2.5 text-[11px] font-mono space-y-0.5"
+              style={{
+                background: "var(--editor-bg, #090a0d)",
+                border: "1px solid var(--editor-border, rgba(255,255,255,0.06))",
+              }}
             >
               {selectedFiles.slice(0, 20).map((f, i) => (
                 <div key={i} className="truncate opacity-80">
@@ -178,7 +181,7 @@ export const FileUploadDialog = React.memo(function FileUploadDialog({
                 </div>
               ))}
               {selectedFiles.length > 20 && (
-                <div className="text-blue-400">
+                <div style={{ color: "var(--editor-accent, #10b981)" }}>
                   …and {selectedFiles.length - 20} more
                 </div>
               )}
@@ -187,13 +190,13 @@ export const FileUploadDialog = React.memo(function FileUploadDialog({
 
           {/* Status messages */}
           {status === "success" && (
-            <div className="flex items-center gap-2 text-green-400 text-[12px]">
+            <div className="flex items-center gap-2 text-emerald-400 text-[12px]">
               <CheckCircle2 className="h-4 w-4" />
               Upload completed successfully!
             </div>
           )}
           {status === "error" && error && (
-            <div className="flex items-center gap-2 text-red-400 text-[12px]">
+            <div className="flex items-center gap-2 text-rose-400 text-[12px]">
               <XCircle className="h-4 w-4" />
               {error}
             </div>
@@ -205,8 +208,8 @@ export const FileUploadDialog = React.memo(function FileUploadDialog({
             variant="ghost"
             size="sm"
             onClick={() => handleOpenChange(false)}
-            className="text-[12px]"
-            style={{ color: "var(--editor-fg, #ccc)" }}
+            className="text-[12px] rounded-lg"
+            style={{ color: "var(--editor-fg, #d4d4d8)" }}
           >
             Cancel
           </Button>
@@ -214,7 +217,8 @@ export const FileUploadDialog = React.memo(function FileUploadDialog({
             size="sm"
             onClick={handleUpload}
             disabled={selectedFiles.length === 0 || status === "uploading"}
-            className="text-[12px] bg-blue-600 hover:bg-blue-700 text-white"
+            className="text-[12px] rounded-lg text-white"
+            style={{ background: "var(--editor-accent, #10b981)" }}
           >
             {status === "uploading" ? (
               <>

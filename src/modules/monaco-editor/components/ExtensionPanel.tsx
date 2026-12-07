@@ -248,20 +248,27 @@ export const ExtensionPanel: React.FC<ExtensionPanelProps> = ({
   return (
     <div className="flex flex-col h-full text-[12px]">
       {/* Search Bar */}
-      <div className="px-2 pt-2 pb-1.5 shrink-0">
-        <div className="flex items-center gap-1.5 bg-[#3c3c3c] rounded px-2 py-1">
-          <Search className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+      <div className="px-2.5 pt-2.5 pb-1.5 shrink-0">
+        <div
+          className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5"
+          style={{
+            background: "var(--editor-input-bg, #090a0d)",
+            border: "1px solid var(--editor-border, rgba(255,255,255,0.08))",
+          }}
+        >
+          <Search className="w-3.5 h-3.5 opacity-50 shrink-0" />
           <input
             type="text"
             value={query}
             onChange={(e) => handleSearch(e.target.value)}
             placeholder="Search extensions…"
-            className="flex-1 bg-transparent text-gray-200 text-[12px] outline-none placeholder:text-gray-500"
+            className="flex-1 bg-transparent text-[12px] outline-none placeholder:opacity-50"
+            style={{ color: "var(--editor-fg, #e4e4e7)" }}
           />
           {query && (
             <button
               onClick={() => { setQuery(""); setView("list"); setSearchResults([]); }}
-              className="text-gray-500 hover:text-gray-300"
+              className="opacity-55 hover:opacity-100"
             >
               <XCircle className="w-3 h-3" />
             </button>
