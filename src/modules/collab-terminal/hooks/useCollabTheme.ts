@@ -3,7 +3,7 @@
  * Reads from the collab store (not SSHStore), so it's fully independent.
  */
 import { useMemo } from 'react';
-import { XtermTheme } from '@/pages/ssh-v/components/themes';
+import { XtermTheme } from '@/shared/themes/xtermThemes';
 import { useCollabStore } from '../store';
 
 export function useCollabTheme() {

@@ -21,7 +21,7 @@ import { Socket } from 'socket.io-client';
 import { SocketEventConstants } from '@/lib/sockets/event-constants';
 import { useSFTPStore, getOrCreateSocket, type SFTPSession } from '@/store/sftpStore';
 import { useToast } from '@/hooks/use-toast';
-import type { DownloadProgressType } from '@/pages/sftp/components/SFTPTabClient';
+import type { DownloadProgressType } from '@/types/sftp';
 
 export interface UseSftpSocketOptions {
   /** Called when download progress updates — kept local to avoid store churn */

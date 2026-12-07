@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { io, Socket } from 'socket.io-client';
 import { __config } from '@/lib/config';
-import type { SFTP_FILES_LIST } from '@/pages/sftp/components/interface';
+import type { SFTP_FILES_LIST } from '@/types/sftp';
 
 export interface SFTPTab {
   id: string;
