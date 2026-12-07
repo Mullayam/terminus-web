@@ -790,14 +790,17 @@ export function FileList({
     }, [socket]);
     return (
       <div className="w-full p-3" ref={fileListContainerRef}>
-        <div className="rounded-xl border border-white/[0.07] bg-[#0c0d11]/95 overflow-hidden shadow-lg shadow-black/30">
-          <Table>
-            <TableHeader className="bg-white/[0.02]">
+        <div className="rounded-xl border border-white/[0.07] bg-[#0c0d11]/95 shadow-lg shadow-black/30">
+          <Table wrapperClassName="overflow-visible">
+            <TableHeader className="sticky top-0 z-20 bg-[#101218] shadow-[0_1px_0_rgba(255,255,255,0.08)]">
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id} className="border-white/[0.07] hover:bg-transparent">
                   {headerGroup.headers.map((header) => {
                     return (
-                      <TableHead key={header.id} className="h-9 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                      <TableHead
+                        key={header.id}
+                        className="sticky top-0 z-20 bg-[#101218] h-9 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 first:rounded-tl-xl last:rounded-tr-xl"
+                      >
                         {header.isPlaceholder
                           ? null
                           : flexRender(

@@ -82,22 +82,22 @@ function contextDir(node: FileTreeNode): string {
 /* ── Shared styles ───────────────────────────────────────── */
 
 const menuContentStyle: React.CSSProperties = {
-  background: "var(--editor-sidebar-bg, #252526)",
-  border: "1px solid var(--editor-border, #3c3c3c)",
-  color: "var(--editor-fg, #cccccc)",
-  minWidth: 200,
+  background: "var(--editor-sidebar-bg, #0b0c10)",
+  border: "1px solid var(--editor-border, rgba(255,255,255,0.08))",
+  color: "var(--editor-fg, #e4e4e7)",
+  minWidth: 210,
   zIndex: 100,
-  boxShadow: "0 6px 24px rgba(0,0,0,0.4)",
+  boxShadow: "0 18px 50px rgba(0,0,0,0.65)",
 };
 
 const menuItemClass =
-  "flex items-center gap-2 px-2.5 py-1.5 text-[12px] cursor-pointer rounded-sm outline-none " +
+  "flex items-center gap-2 px-2.5 py-1.5 text-[12px] cursor-pointer rounded-lg outline-none " +
   "transition-colors duration-75 " +
-  "focus:bg-[var(--editor-hover-bg,#37373d)] focus:text-[var(--editor-fg,#ffffff)] " +
-  "data-[disabled]:opacity-40 data-[disabled]:pointer-events-none";
+  "focus:bg-[var(--editor-hover-bg,rgba(255,255,255,0.08))] focus:text-[var(--editor-fg,#ffffff)] " +
+  "data-[disabled]:opacity-35 data-[disabled]:pointer-events-none";
 
 const separatorStyle: React.CSSProperties = {
-  background: "var(--editor-border, #3c3c3c)",
+  background: "var(--editor-border, rgba(255,255,255,0.06))",
 };
 
 const shortcutClass = "ml-auto text-[11px] opacity-50";
@@ -118,7 +118,7 @@ export const FileTreeContextMenu = React.memo(function FileTreeContextMenu({
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
 
       <ContextMenuContent
-        className="rounded-md p-1 backdrop-blur-sm"
+        className="rounded-xl p-1.5 backdrop-blur-xl"
         style={menuContentStyle}
       >
         {/* ── Open (files only) ──────────────────────────── */}

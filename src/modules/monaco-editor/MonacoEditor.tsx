@@ -245,7 +245,7 @@ export const MonacoEditor: React.FC<MonacoEditorConfig> = ({
   defaultValue,
   language,
   filePath,
-  theme = "one-dark",
+  theme = "github-dark",
   readOnly = false,
   lineNumbers = "on",
   wordWrap = "off",

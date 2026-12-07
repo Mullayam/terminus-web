@@ -38,19 +38,26 @@ export const ViewPanelTabBar = memo(function ViewPanelTabBar({
         return (
           <div
             key={tab.tabId}
-            className={`group/vptab flex items-center gap-1.5 px-3 py-1 cursor-pointer text-[12px] shrink-0 transition-colors ${
-              isActive ? "text-gray-200" : "text-gray-500 hover:text-gray-300"
-            }`}
+            className="group/vptab flex items-center gap-1.5 px-3 py-1.5 cursor-pointer text-[12px] shrink-0 transition-colors"
             style={{
-              background: isActive ? "var(--editor-bg, #1e1e1e)" : "transparent",
-              borderRight: "1px solid var(--editor-border, #3c3c3c)",
+              background: isActive ? "var(--editor-bg, #090a0d)" : "transparent",
+              color: isActive ? "var(--editor-fg, #f4f4f5)" : "var(--editor-fg, #71717a)",
+              opacity: isActive ? 1 : 0.72,
+              borderRight: "1px solid var(--editor-border, rgba(255,255,255,0.06))",
+              boxShadow: isActive ? "inset 0 -2px 0 var(--editor-accent, #10b981)" : undefined,
             }}
             onClick={() => onActivate(tab.tabId)}
             onMouseEnter={(e) => {
-              if (!isActive) e.currentTarget.style.background = "var(--editor-hover-bg, #2a2d2e)";
+              if (!isActive) {
+                e.currentTarget.style.background = "var(--editor-hover-bg, rgba(255,255,255,0.04))";
+                e.currentTarget.style.opacity = "0.95";
+              }
             }}
             onMouseLeave={(e) => {
-              if (!isActive) e.currentTarget.style.background = "transparent";
+              if (!isActive) {
+                e.currentTarget.style.background = "transparent";
+                e.currentTarget.style.opacity = "0.72";
+              }
             }}
           >
             {descriptor.icon && (

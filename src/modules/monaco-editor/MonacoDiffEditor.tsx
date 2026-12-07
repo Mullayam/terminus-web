@@ -19,7 +19,7 @@ export const MonacoDiffEditor: React.FC<MonacoDiffEditorConfig> = ({
   original,
   modified,
   language = "plaintext",
-  theme = "one-dark",
+  theme = "github-dark",
   renderSideBySide = true,
   height = "100%",
   width = "100%",

@@ -301,28 +301,28 @@ export default function MediaPreviewPage() {
 
     // ── Preview content ──────────────────────────────────────
     return (
-        <div className="flex flex-col h-screen bg-[#0a0a0a] text-white">
+        <div className="flex flex-col h-screen bg-[#090a0d] text-zinc-100">
             {/* Header bar */}
-            <div className="flex items-center justify-between px-4 py-2 bg-[#111] border-b border-gray-800 shrink-0">
+            <div className="flex items-center justify-between px-4 py-2.5 bg-[#0f1014] border-b border-white/[0.06] shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                     <button
                         onClick={() => navigate(-1)}
-                        className="px-3 py-1 rounded text-xs bg-gray-800 text-gray-300 border-none cursor-pointer hover:bg-gray-700 transition-colors shrink-0"
+                        className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 cursor-pointer hover:bg-white/[0.08] hover:text-white transition-colors shrink-0"
                     >
                         ← Back
                     </button>
-                    <span className="text-sm font-medium truncate">{fileName}</span>
-                    <span className="text-xs text-gray-500 uppercase shrink-0">{mediaType}</span>
+                    <span className="text-sm font-semibold truncate">{fileName}</span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.06] text-zinc-400 uppercase shrink-0">{mediaType}</span>
                 </div>
                 <div className="flex items-center gap-2">
                     {/* Toggle rendered/source for html and md */}
                     {mediaType === "text" && (isHtml(fileName) || isMarkdown(fileName)) && (
                         <button
                             onClick={() => setShowSource((v) => !v)}
-                            className={`px-3 py-1 rounded text-xs border-none cursor-pointer transition-colors ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                                 showSource
-                                    ? "bg-blue-600 text-white hover:bg-blue-500"
-                                    : "bg-gray-800 text-gray-300 hover:bg-gray-700"
+                                    ? "bg-emerald-600 text-white hover:bg-emerald-500"
+                                    : "bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:bg-white/[0.08]"
                             }`}
                         >
                             {showSource ? "Rendered" : "Source"}
@@ -332,7 +332,7 @@ export default function MediaPreviewPage() {
                         <a
                             href={objectUrl}
                             download={fileName}
-                            className="px-3 py-1 rounded text-xs bg-gray-800 text-gray-300 no-underline hover:bg-gray-700 transition-colors"
+                            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 no-underline hover:bg-white/[0.08] hover:text-white transition-colors"
                         >
                             Download
                         </a>

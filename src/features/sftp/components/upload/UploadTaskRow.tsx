@@ -89,7 +89,7 @@ function UploadTaskRowBase({
     );
 
   return (
-    <div className="w-80 rounded-lg border border-white/10 bg-[#1a1b26]/95 backdrop-blur-sm p-3 shadow-xl">
+    <div className="w-80 rounded-xl border border-white/[0.08] bg-[#0b0c10]/95 backdrop-blur-xl p-3 shadow-[0_16px_44px_rgba(0,0,0,0.6)]">
       <div className="flex items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2 min-w-0">
           {statusIcon}

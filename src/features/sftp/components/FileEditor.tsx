@@ -445,9 +445,9 @@ export function FileEditor({ filePath, fileName, socket, fullScreen = false, onC
     const gutterWidth = Math.max(String(lineCount).length * 10 + 20, 40);
 
     return (
-        <div className="flex flex-col w-full rounded-lg overflow-hidden border border-white/[0.06] bg-[#0d0e14]">
+        <div className="flex flex-col w-full rounded-xl overflow-hidden border border-white/[0.08] bg-[#090a0d] shadow-2xl">
             {/* Toolbar */}
-            <div className="flex items-center justify-between px-3 py-1.5 bg-[#13141b] border-b border-white/[0.06]">
+            <div className="flex items-center justify-between px-3.5 py-2 bg-[#0f1014] border-b border-white/[0.06]">
                 <div className="flex items-center gap-2 min-w-0">
                     <span className="text-[13px] font-medium text-gray-200 truncate">
                         {fileName}
@@ -493,7 +493,7 @@ export function FileEditor({ filePath, fileName, socket, fullScreen = false, onC
                 {ctxMenu && (
                     <div
                         ref={ctxMenuRef}
-                        className="absolute z-50 w-52 p-1.5 bg-[#1a1b26]/95 backdrop-blur-xl border border-white/[0.08] rounded-xl shadow-2xl shadow-black/40 animate-in fade-in zoom-in-95 duration-100"
+                        className="absolute z-50 w-56 p-1.5 bg-[#0b0c10]/95 backdrop-blur-xl border border-white/[0.08] rounded-xl shadow-[0_18px_50px_rgba(0,0,0,0.65)] animate-in fade-in zoom-in-95 duration-100"
                         style={{ left: ctxMenu.x, top: ctxMenu.y }}
                         onPointerDown={(e) => e.stopPropagation()}
                     >
@@ -564,7 +564,7 @@ export function FileEditor({ filePath, fileName, socket, fullScreen = false, onC
             </div>
 
             {/* Status bar */}
-            <div className="flex items-center justify-between px-3 py-1 bg-[#13141b] border-t border-white/[0.06] text-[11px] text-gray-400 select-none">
+            <div className="flex items-center justify-between px-3.5 py-1.5 bg-[#0f1014] border-t border-white/[0.06] text-[11px] text-zinc-400 select-none">
                 <div className="flex items-center gap-3">
                     <span>{lang}</span>
                     <span>UTF-8</span>

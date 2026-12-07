@@ -325,15 +325,16 @@ function VirtualRowInner({
           role="treeitem"
           aria-expanded={isDir ? isExpanded : undefined}
           className={cn(
-            "group flex items-center gap-1 pr-2 cursor-pointer text-sm select-none whitespace-nowrap",
-            "hover:bg-[var(--editor-hover-bg,#2a2d2e)] rounded-sm transition-colors duration-100",
-            isActive && "bg-[var(--editor-hover-bg,#37373d)] font-medium",
+            "group flex items-center gap-1.5 pr-2 cursor-pointer text-sm select-none whitespace-nowrap mx-1",
+            "hover:bg-[var(--editor-hover-bg,rgba(255,255,255,0.06))] rounded-md transition-colors duration-100",
+            isActive && "bg-[var(--editor-hover-bg,rgba(255,255,255,0.09))] font-medium",
           )}
           style={{
             paddingLeft: `${depth * 16 + 8}px`,
             height: ROW_HEIGHT,
             lineHeight: `${ROW_HEIGHT}px`,
-            color: isActive ? "var(--editor-fg, white)" : undefined,
+            color: isActive ? "var(--editor-fg, #ffffff)" : undefined,
+            boxShadow: isActive ? "inset 2px 0 0 var(--editor-accent, #10b981)" : undefined,
           }}
           onClick={handleClick}
         >
@@ -680,33 +681,31 @@ export function EditorFileTree({
     <div
       className="flex flex-col h-full transition-all duration-200 ease-in-out"
       style={{
-        background: "var(--editor-bg, #1e1e1e)",
-        borderRight: "1px solid var(--editor-border, #3c3c3c)",
+        background: "var(--editor-sidebar-bg, #0f1014)",
+        borderRight: "1px solid var(--editor-border, rgba(255,255,255,0.07))",
       }}
     >
       {collapsed ? (
-        <div className="flex flex-col items-center py-2 h-full">
+        <div className="flex flex-col items-center py-2.5 h-full">
           <button
             onClick={() => onCollapsedChange?.(false)}
-            className="p-1.5 rounded-md transition-colors"
-            style={{ color: "var(--editor-fg, #d4d4d4)" }}
+            className="p-1.5 rounded-lg transition-colors opacity-70 hover:opacity-100 hover:bg-[var(--editor-hover-bg,rgba(255,255,255,0.07))]"
+            style={{ color: "var(--editor-fg, #e4e4e7)" }}
             title="Show Explorer"
-            onMouseEnter={(e) => { e.currentTarget.style.background = "var(--editor-hover-bg, #37373d)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
           >
-            <PanelLeftOpen className="h-4 w-4 opacity-60" />
+            <PanelLeftOpen className="h-4 w-4" />
           </button>
         </div>
       ) : (
         <>
           {/* Header */}
           <div
-            className="flex items-center justify-between px-3 py-2 shrink-0"
-            style={{ borderBottom: "1px solid var(--editor-border, #3c3c3c)" }}
+            className="flex items-center justify-between px-3 h-10 shrink-0"
+            style={{ borderBottom: "1px solid var(--editor-border, rgba(255,255,255,0.07))" }}
           >
-            <div className="flex items-center gap-1.5">
-              <FolderTree className="h-3.5 w-3.5" style={{ color: "var(--editor-fg, #808080)", opacity: 0.6 }} />
-              <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--editor-fg, #808080)", opacity: 0.7 }}>
+            <div className="flex items-center gap-2 min-w-0">
+              <FolderTree className="h-3.5 w-3.5 shrink-0 opacity-75" style={{ color: "var(--editor-accent, #10b981)" }} />
+              <span className="text-[11px] font-semibold uppercase tracking-wider truncate" style={{ color: "var(--editor-fg, #e4e4e7)", opacity: 0.85 }}>
                 Explorer
               </span>
             </div>
@@ -715,12 +714,10 @@ export function EditorFileTree({
               {fileOps && (
                 <button
                   onClick={() => setNewItemState({ parentDir: currentDir, type: "file" })}
-                  className="p-1 rounded-md transition-colors"
+                  className="p-1 rounded-md transition-colors hover:bg-[var(--editor-hover-bg,rgba(255,255,255,0.07))]"
                   title={sftpStatus !== "connected" ? "Connect SFTP first" : "New File"}
                   disabled={sftpStatus !== "connected"}
-                  style={{ color: "var(--editor-fg, #808080)", opacity: sftpStatus !== "connected" ? 0.3 : 0.6, cursor: sftpStatus !== "connected" ? "not-allowed" : undefined }}
-                  onMouseEnter={(e) => { if (sftpStatus === "connected") e.currentTarget.style.background = "var(--editor-hover-bg, #37373d)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+                  style={{ color: "var(--editor-fg, #a1a1aa)", opacity: sftpStatus !== "connected" ? 0.3 : 0.75, cursor: sftpStatus !== "connected" ? "not-allowed" : undefined }}
                 >
                   <FilePlus className="h-3.5 w-3.5" />
                 </button>
@@ -729,12 +726,10 @@ export function EditorFileTree({
               {fileOps && (
                 <button
                   onClick={() => setNewItemState({ parentDir: currentDir, type: "folder" })}
-                  className="p-1 rounded-md transition-colors"
+                  className="p-1 rounded-md transition-colors hover:bg-[var(--editor-hover-bg,rgba(255,255,255,0.07))]"
                   title={sftpStatus !== "connected" ? "Connect SFTP first" : "New Folder"}
                   disabled={sftpStatus !== "connected"}
-                  style={{ color: "var(--editor-fg, #808080)", opacity: sftpStatus !== "connected" ? 0.3 : 0.6, cursor: sftpStatus !== "connected" ? "not-allowed" : undefined }}
-                  onMouseEnter={(e) => { if (sftpStatus === "connected") e.currentTarget.style.background = "var(--editor-hover-bg, #37373d)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+                  style={{ color: "var(--editor-fg, #a1a1aa)", opacity: sftpStatus !== "connected" ? 0.3 : 0.75, cursor: sftpStatus !== "connected" ? "not-allowed" : undefined }}
                 >
                   <FolderPlus className="h-3.5 w-3.5" />
                 </button>
@@ -743,12 +738,10 @@ export function EditorFileTree({
               {onRefresh && (
                 <button
                   onClick={onRefresh}
-                  className="p-1 rounded-md transition-colors"
+                  className="p-1 rounded-md transition-colors hover:bg-[var(--editor-hover-bg,rgba(255,255,255,0.07))]"
                   title={sftpStatus !== "connected" ? "Connect SFTP first" : "Refresh Explorer"}
                   disabled={sftpStatus !== "connected"}
-                  style={{ color: "var(--editor-fg, #808080)", opacity: sftpStatus !== "connected" ? 0.3 : 0.6, cursor: sftpStatus !== "connected" ? "not-allowed" : undefined }}
-                  onMouseEnter={(e) => { if (sftpStatus === "connected") e.currentTarget.style.background = "var(--editor-hover-bg, #37373d)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+                  style={{ color: "var(--editor-fg, #a1a1aa)", opacity: sftpStatus !== "connected" ? 0.3 : 0.75, cursor: sftpStatus !== "connected" ? "not-allowed" : undefined }}
                 >
                   <RefreshCw className="h-3 w-3" />
                 </button>
@@ -756,33 +749,27 @@ export function EditorFileTree({
               {/* Collapse All */}
               <button
                 onClick={() => setExpandedPaths(new Set(["/"]))}
-                className="p-1 rounded-md transition-colors"
+                className="p-1 rounded-md transition-colors hover:bg-[var(--editor-hover-bg,rgba(255,255,255,0.07))]"
                 title="Collapse All"
-                style={{ color: "var(--editor-fg, #808080)", opacity: 0.6 }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = "var(--editor-hover-bg, #37373d)"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+                style={{ color: "var(--editor-fg, #a1a1aa)", opacity: 0.75 }}
               >
                 <ChevronsDownUp className="h-3.5 w-3.5" />
               </button>
               {/* Toggle Hidden Files */}
               <button
                 onClick={() => setShowHiddenFiles((prev) => !prev)}
-                className="p-1 rounded-md transition-colors"
+                className="p-1 rounded-md transition-colors hover:bg-[var(--editor-hover-bg,rgba(255,255,255,0.07))]"
                 title={showHiddenFiles ? "Hide Dot Files" : "Show Dot Files"}
-                style={{ color: "var(--editor-fg, #808080)", opacity: 0.6 }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = "var(--editor-hover-bg, #37373d)"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+                style={{ color: "var(--editor-fg, #a1a1aa)", opacity: 0.75 }}
               >
                 {showHiddenFiles ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
               </button>
               {/* Collapse Explorer Panel */}
               <button
                 onClick={() => onCollapsedChange?.(true)}
-                className="p-1 rounded-md transition-colors"
+                className="p-1 rounded-md transition-colors hover:bg-[var(--editor-hover-bg,rgba(255,255,255,0.07))]"
                 title="Collapse Explorer"
-                style={{ color: "var(--editor-fg, #808080)", opacity: 0.6 }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = "var(--editor-hover-bg, #37373d)"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+                style={{ color: "var(--editor-fg, #a1a1aa)", opacity: 0.75 }}
               >
                 <PanelLeftClose className="h-3.5 w-3.5" />
               </button>
@@ -790,7 +777,7 @@ export function EditorFileTree({
           </div>
 
           {/* Tree (virtualised) */}
-          <div ref={treeContainerRef} className="flex-1 overflow-hidden" role="tree">
+          <div ref={treeContainerRef} className="flex-1 overflow-hidden py-1" role="tree">
             {flatRows.length > 0 ? (
               <>
                 <List
@@ -855,25 +842,26 @@ export function EditorFileTree({
                   </div>
                 ) : (
                   /* Idle — show connect button */
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="p-3 rounded-full bg-blue-500/10">
-                      <PlugZap className="h-6 w-6 text-blue-400" />
+                  <div className="flex flex-col items-center gap-3 py-4 px-2 rounded-xl border border-white/[0.06] bg-white/[0.02]">
+                    <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                      <PlugZap className="h-5 w-5 text-emerald-400" />
                     </div>
                     <div className="space-y-1">
-                      <p className="text-[12px] font-medium" style={{ color: "var(--editor-fg, #ccc)" }}>
-                        SFTP Tree
+                      <p className="text-[12px] font-semibold" style={{ color: "var(--editor-fg, #e4e4e7)" }}>
+                        SFTP Explorer
                       </p>
-                      <p className="text-[11px]" style={{ color: "var(--editor-fg, #808080)", opacity: 0.6 }}>
+                      <p className="text-[11px] opacity-60" style={{ color: "var(--editor-fg, #a1a1aa)" }}>
                         Connect to browse remote files
                       </p>
                     </div>
                     {onConnect && (
                       <button
                         onClick={() => setShowConnectDialog(true)}
-                        className="inline-flex items-center gap-1.5 px-4 py-1.5 text-[11px] font-medium rounded-md bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+                        className="inline-flex items-center gap-1.5 px-4 py-1.5 text-[11px] font-medium rounded-lg text-white transition-colors shadow-sm"
+                        style={{ background: "var(--editor-accent, #10b981)" }}
                       >
                         <Wifi className="h-3 w-3" />
-                        Connect to SFTP
+                        Connect SFTP
                       </button>
                     )}
                   </div>
@@ -889,17 +877,17 @@ export function EditorFileTree({
 
       {/* ── Connect confirmation dialog ──────────────────────── */}
       <AlertDialog open={showConnectDialog} onOpenChange={setShowConnectDialog}>
-        <AlertDialogContent className="sm:max-w-[420px]">
+        <AlertDialogContent className="sm:max-w-[420px] bg-[#0b0c10]/95 backdrop-blur-xl border border-white/[0.08] rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.75)] text-zinc-100">
           <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2">
-              <PlugZap className="h-5 w-5 text-blue-400" />
+            <AlertDialogTitle className="flex items-center gap-2 text-zinc-100">
+              <PlugZap className="h-5 w-5 text-emerald-400" />
               Connect to SFTP
             </AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogDescription className="text-zinc-400">
               {hostLabel ? (
                 <>
                   You are about to open an SFTP session to{" "}
-                  <span className="font-semibold text-foreground">{hostLabel}</span>.
+                  <span className="font-semibold text-zinc-100">{hostLabel}</span>.
                   This will let you browse and edit files on the remote server from
                   this editor.
                 </>
@@ -912,8 +900,9 @@ export function EditorFileTree({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:bg-white/[0.08] hover:text-white">Cancel</AlertDialogCancel>
             <AlertDialogAction
+              className="bg-emerald-600 text-white hover:bg-emerald-500"
               onClick={() => {
                 setShowConnectDialog(false);
                 onConnect?.();
