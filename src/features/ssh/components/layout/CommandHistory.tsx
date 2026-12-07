@@ -20,7 +20,7 @@ interface RowData {
   removeCommand: (cmd: string) => void;
 }
 
-const HistoryRow = memo(function HistoryRow({
+const HistoryRowInner = memo(function HistoryRowInner({
   index,
   style,
   filtered,
@@ -70,6 +70,10 @@ const HistoryRow = memo(function HistoryRow({
     </div>
   );
 });
+
+function HistoryRow(props: RowComponentProps<RowData>) {
+  return <HistoryRowInner {...props} />;
+}
 
 const CommandHistory = memo(function CommandHistory() {
   const activeTabId = useSSHStore((s) => s.activeTabId);

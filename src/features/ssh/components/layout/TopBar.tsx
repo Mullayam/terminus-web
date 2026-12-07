@@ -196,7 +196,7 @@ export const TopBar = memo(function TopBar({
               const tabTheme = XtermTheme[sessionThemes[tab.sessionId] || 'custom'] || XtermTheme.custom;
               const activityColor = (tabTheme as any).brightYellow || (tabTheme as any).yellow || '#f59e0b';
               const tabAccent = tabTheme.green || colors.green || '#22c55e';
-              const tabSftpAccent = tabTheme.cyan || tabTheme.blue || colors.cyan || '#38bdf8';
+              const tabSftpAccent = (tabTheme as any).cyan || (tabTheme as any).blue || colors.cyan || '#38bdf8';
 
               return (
                 <Fragment key={tab.id}>

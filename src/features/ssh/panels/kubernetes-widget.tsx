@@ -564,7 +564,7 @@ export default function KubernetesWidget({ sessionId, onClose }: KubernetesWidge
         >
           {paused ? <Play size={14} /> : <Pause size={14} />}
         </button>
-        <button onPointerDown={(e) => e.stopPropagation()} onClick={onClose} title="Close (Ctrl+Shift+K)" style={{ display: "flex", background: "transparent", border: "none", color: `${fg}99`, cursor: "pointer", padding: 2 }}>
+        <button onPointerDown={(e) => e.stopPropagation()} onClick={onClose} title="Close (Alt+Shift+K)" style={{ display: "flex", background: "transparent", border: "none", color: `${fg}99`, cursor: "pointer", padding: 2 }}>
           <X size={15} />
         </button>
       </div>

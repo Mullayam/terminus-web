@@ -807,8 +807,8 @@ export function FilePane({
               <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-white/[0.05] bg-[#0b0c10] text-[11px] text-zinc-500 shrink-0">
                 <div className="flex items-center gap-2 font-mono">
                   <span>
-                    {filteredFiles.filter((f) => f.type === "d").length} folders ·{" "}
-                    {filteredFiles.filter((f) => f.type !== "d").length} files
+                    {filteredFiles.filter((f: Partial<SFTP_FILES_LIST>) => f.type === "d").length} folders ·{" "}
+                    {filteredFiles.filter((f: Partial<SFTP_FILES_LIST>) => f.type !== "d").length} files
                   </span>
                   <span className="text-zinc-700">•</span>
                   <button
@@ -889,7 +889,7 @@ export function FilePane({
 
       {/* New File / Folder Dialog (toolbar buttons) */}
       <Dialog open={newItemDialog.open} onOpenChange={(open) => setNewItemDialog(prev => ({ ...prev, open }))}>
-        <DialogContent className="sm:max-w-[500px] bg-[#1a1b26]/95 backdrop-blur-xl border border-white/[0.08] rounded-2xl shadow-2xl shadow-black/50">
+        <DialogContent className="sm:max-w-[500px] bg-[#0f1014]/95 backdrop-blur-xl border border-white/[0.09] rounded-2xl shadow-2xl shadow-black/50">
           <VisuallyHidden.Root>
             <DialogTitle>New {newItemDialog.type === "file" ? "File" : "Folder"}</DialogTitle>
           </VisuallyHidden.Root>

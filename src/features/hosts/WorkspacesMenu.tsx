@@ -89,7 +89,7 @@ export function WorkspacesMenu({ variant = 'topbar' }: { variant?: 'topbar' | 'p
               onKeyDown={(e) => { if (e.key === 'Enter') saveCurrent(); }}
               placeholder={tabCount ? `Name for these ${tabCount} tab${tabCount === 1 ? '' : 's'}` : 'Open some tabs first'}
               disabled={!tabCount}
-              className="flex-1 min-w-0 rounded-md border border-gray-700 bg-black/40 px-2 py-1 text-xs outline-none focus:border-sky-600 disabled:opacity-50"
+              className="flex-1 min-w-0 rounded-md border border-white/[0.08] bg-black/30 px-2 py-1 text-xs outline-none focus:border-sky-500/50 disabled:opacity-50"
             />
             <Button size="sm" onClick={saveCurrent} disabled={!tabCount} className="h-7 gap-1 bg-sky-600 hover:bg-sky-700 text-white text-xs">
               <Plus className="h-3.5 w-3.5" /> Save
@@ -126,7 +126,7 @@ export function WorkspacesMenu({ variant = 'topbar' }: { variant?: 'topbar' | 'p
                               if (e.key === 'Enter' && editing.name.trim()) { rename(w.id, editing.name.trim()); setEditing(null); }
                               if (e.key === 'Escape') setEditing(null);
                             }}
-                            className="flex-1 min-w-0 rounded border border-gray-700 bg-black/40 px-1.5 py-0.5 text-xs outline-none"
+                            className="flex-1 min-w-0 rounded border border-white/[0.08] bg-black/30 px-1.5 py-0.5 text-xs outline-none"
                           />
                           <button className="p-0.5 text-green-400" onClick={() => { if (editing.name.trim()) rename(w.id, editing.name.trim()); setEditing(null); }}><Check className="h-3.5 w-3.5" /></button>
                           <button className="p-0.5 text-gray-400" onClick={() => setEditing(null)}><X className="h-3.5 w-3.5" /></button>
