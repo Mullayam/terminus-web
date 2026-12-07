@@ -20,8 +20,8 @@ const CHANGELOG: ChangelogEntry[] = [
     icon: <Terminal className="w-4 h-4" />,
     title: "SSH Terminal Intelligence",
     items: [
-      "AI Command Explanation — understand any command before it runs (Ctrl+Shift+E)",
-      "Live Resource Monitor — CPU, RAM, disk & network streamed over SSH (Ctrl+Shift+M)",
+      "AI Command Explanation — understand any command before it runs (Alt+Shift+E)",
+      "Live Resource Monitor — CPU, RAM, disk & network streamed over SSH (Alt+Shift+M)",
       "Smart filesystem autocomplete for cd, ls, cat, vim, cp, mv…",
       "Context-aware command packs (Docker, Git, Kubernetes, systemctl…)",
       "Inline AI command bar remapped to Ctrl+I",

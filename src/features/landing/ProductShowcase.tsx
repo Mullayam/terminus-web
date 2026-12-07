@@ -381,7 +381,7 @@ const slides: ShowcaseSlide[] = [
     tagline: "Behavior Controls",
     headline: "Tune Every Terminal Behavior",
     description:
-      "Toggle exactly what you want — ghost-text autocomplete, the AI suggestion box, the Ctrl+K command palette, explain-before-run, command blocks, diagnostics, and notifications — plus fine-grained font weight controls.",
+      "Toggle exactly what you want — ghost-text autocomplete, the AI suggestion box, the Alt+K command palette, explain-before-run, command blocks, diagnostics, and notifications — plus fine-grained font weight controls.",
     image: "/12.png",
     icon: SlidersHorizontal,
     gradient: "from-amber-500/30 via-yellow-500/10 to-transparent",

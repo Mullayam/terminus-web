@@ -742,7 +742,7 @@ export default function SSHConnectionForm<T>({
               </p>
               <div className="pt-1 flex items-center justify-between text-[11px] text-zinc-500 border-t border-white/[0.06]">
                 <span>Quick Switcher</span>
-                <kbd className="saas-kbd">Ctrl+J</kbd>
+                <kbd className="saas-kbd">Alt+J</kbd>
               </div>
             </div>
           </aside>

@@ -174,7 +174,7 @@ const StoredHosts = memo(function StoredHosts({
                 })}
               </div>
               <span className="text-[11px] font-mono text-zinc-500 hidden md:inline">
-                Press <kbd className="saas-kbd">Ctrl+J</kbd> for Quick Connect
+                Press <kbd className="saas-kbd">Alt+J</kbd> for Quick Connect
               </span>
             </div>
           )}
@@ -351,7 +351,7 @@ const StoredHosts = memo(function StoredHosts({
                   <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
                     <Terminal className="w-4 h-4 text-amber-400 mb-1.5" />
                     <p className="text-xs font-medium text-zinc-200">Quick Connect</p>
-                    <p className="text-[11px] text-zinc-500 mt-0.5">Use <kbd className="saas-kbd">Ctrl+J</kbd></p>
+                    <p className="text-[11px] text-zinc-500 mt-0.5">Use <kbd className="saas-kbd">Alt+J</kbd></p>
                   </div>
                 </div>
 

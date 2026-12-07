@@ -496,11 +496,14 @@ export const TopBar = memo(function TopBar({
             <div className="space-y-1.5 text-xs" style={{ color: `${colors.foreground}aa` }}>
               <div className="flex items-center justify-between"><span>Find in terminal</span><kbd className="saas-kbd">Ctrl + F</kbd></div>
               <div className="flex items-center justify-between"><span>Close find</span><kbd className="saas-kbd">Esc</kbd></div>
-              <div className="flex items-center justify-between"><span>Quick hosts</span><kbd className="saas-kbd">Ctrl + J</kbd></div>
-              <div className="flex items-center justify-between"><span>Command palette</span><kbd className="saas-kbd">Ctrl + K</kbd></div>
-              <div className="flex items-center justify-between"><span>Explain command</span><kbd className="saas-kbd">Ctrl + Shift + E</kbd></div>
-              <div className="flex items-center justify-between"><span>Resource monitor</span><kbd className="saas-kbd">Ctrl + Shift + M</kbd></div>
-              <div className="flex items-center justify-between"><span>Docker control</span><kbd className="saas-kbd">Ctrl + Shift + D</kbd></div>
+              <div className="flex items-center justify-between"><span>Quick hosts</span><kbd className="saas-kbd">Alt + J</kbd></div>
+              <div className="flex items-center justify-between"><span>Command palette</span><kbd className="saas-kbd">Alt + K</kbd></div>
+              <div className="flex items-center justify-between"><span>Inline AI prompt</span><kbd className="saas-kbd">Alt + Shift + A</kbd></div>
+              <div className="flex items-center justify-between"><span>Explain command</span><kbd className="saas-kbd">Alt + Shift + E</kbd></div>
+              <div className="flex items-center justify-between"><span>Resource monitor</span><kbd className="saas-kbd">Alt + Shift + M</kbd></div>
+              <div className="flex items-center justify-between"><span>Docker control</span><kbd className="saas-kbd">Alt + Shift + D</kbd></div>
+              <div className="flex items-center justify-between"><span>Kubernetes panel</span><kbd className="saas-kbd">Alt + Shift + K</kbd></div>
+              <div className="flex items-center justify-between"><span>Share session</span><kbd className="saas-kbd">Alt + Shift + S</kbd></div>
             </div>
           </PopoverContent>
         </Popover>
@@ -515,7 +518,7 @@ export const TopBar = memo(function TopBar({
                 ? { color: colors.green, backgroundColor: `${colors.green}1a`, borderColor: `${colors.green}45` }
                 : { color: `${colors.foreground}aa`, borderColor: 'transparent' }
             }
-            title="Resource Monitor (Ctrl+Shift+M)"
+            title="Resource Monitor (Alt+Shift+M)"
           >
             <Activity className="h-3.5 w-3.5" />
             <span className="text-xs hidden xl:inline">Monitor</span>
@@ -530,7 +533,7 @@ export const TopBar = memo(function TopBar({
                 ? { color: colors.blue, backgroundColor: `${colors.blue}1a`, borderColor: `${colors.blue}45` }
                 : { color: `${colors.foreground}aa`, borderColor: 'transparent' }
             }
-            title="Docker (Ctrl+Shift+D)"
+            title="Docker (Alt+Shift+D)"
           >
             <Container className="h-3.5 w-3.5" />
             <span className="text-xs hidden xl:inline">Docker</span>
@@ -545,7 +548,7 @@ export const TopBar = memo(function TopBar({
                 ? { color: colors.cyan, backgroundColor: `${colors.cyan}1a`, borderColor: `${colors.cyan}45` }
                 : { color: `${colors.foreground}aa`, borderColor: 'transparent' }
             }
-            title="AI Chat (Ctrl+I)"
+            title="AI Chat (Alt+Shift+A for inline)"
           >
             <Bot className="h-3.5 w-3.5" />
             <span className="text-xs hidden xl:inline">AI</span>

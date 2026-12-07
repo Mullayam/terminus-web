@@ -385,7 +385,7 @@ export default function DockerWidget({ sessionId, onClose }: DockerWidgetProps) 
         <IconBtn fg={fg} title={paused ? "Resume polling" : "Pause polling"} onClick={() => setPaused((p) => !p)}>
           {paused ? <Play size={14} /> : <Pause size={14} />}
         </IconBtn>
-        <IconBtn fg={fg} title="Close (Ctrl+Shift+D)" onClick={onClose}><X size={15} /></IconBtn>
+        <IconBtn fg={fg} title="Close (Alt+Shift+D)" onClick={onClose}><X size={15} /></IconBtn>
       </div>
 
       {/* Search / filter */}

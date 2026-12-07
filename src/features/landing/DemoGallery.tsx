@@ -200,7 +200,7 @@ const demos: DemoItem[] = [
     subtitle: "Behavior Controls",
     subtitleIcon: SlidersHorizontal,
     description:
-      "Toggle ghost-text autocomplete, the AI suggestion box, the Ctrl+K command palette, explain-before-run, command blocks, diagnostics, and notifications — plus fine-grained font weight controls for the perfect setup.",
+      "Toggle ghost-text autocomplete, the AI suggestion box, the Alt+K command palette, explain-before-run, command blocks, diagnostics, and notifications — plus fine-grained font weight controls for the perfect setup.",
     image: "/12.png",
     accent: "from-amber-500 to-yellow-600",
     glow: "bg-amber-500/15",

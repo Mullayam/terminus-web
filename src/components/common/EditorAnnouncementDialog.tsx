@@ -28,8 +28,8 @@ global dialog & notification system, SFTP file-tree with drag-and-drop,
 AI-assisted completions, inline commands, split editors, theme marketplace, 
 and a context-engine for smarter code intelligence. 
 Extensions can be installed from Open VSX or by dropping a .vsix file. 
-Plus new SSH terminal intelligence — AI command explanations (Ctrl+Shift+E), 
-a live resource monitor (Ctrl+Shift+M), and smart filesystem autocomplete.`,
+Plus new SSH terminal intelligence — AI command explanations (Alt+Shift+E), 
+a live resource monitor (Alt+Shift+M), and smart filesystem autocomplete.`,
     links: [
         {
             label: "GitHub",

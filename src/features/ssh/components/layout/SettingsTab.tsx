@@ -259,14 +259,14 @@ const SettingsTab = memo(function SettingsTab() {
           <SaasDrawerToggleRow
             icon={<Command size={14} />}
             title="Command Palette"
-            description="Ctrl+K natural-language commands"
+            description="Alt+K natural-language commands"
             checked={settings.commandPalette}
             onToggle={() => handleToggleSetting("commandPalette")}
           />
           <SaasDrawerToggleRow
             icon={<Lightbulb size={14} />}
             title="Explain Command"
-            description="Ctrl+Shift+E AI explanation before running"
+            description="Alt+Shift+E AI explanation before running"
             checked={settings.commandExplain}
             onToggle={() => handleToggleSetting("commandExplain")}
           />

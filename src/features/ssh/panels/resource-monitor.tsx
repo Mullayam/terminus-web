@@ -342,7 +342,7 @@ export default function ResourceMonitor({ sessionId, onClose }: ResourceMonitorP
         >
           {paused ? <Play size={14} /> : <Pause size={14} />}
         </button>
-        <button onPointerDown={(e) => e.stopPropagation()} onClick={onClose} title="Close (Ctrl+Shift+M)" style={{ display: "flex", background: "transparent", border: "none", color: `${fg}99`, cursor: "pointer", padding: 2 }}>
+        <button onPointerDown={(e) => e.stopPropagation()} onClick={onClose} title="Close (Alt+Shift+M)" style={{ display: "flex", background: "transparent", border: "none", color: `${fg}99`, cursor: "pointer", padding: 2 }}>
           <X size={15} />
         </button>
       </div>

@@ -551,18 +551,18 @@ const XTerminal = memo(function XTerminal({
     }, 60);
   };
 
-  // App-level shortcuts. Routed through xterm's customKeyEventHandler so keys the
-  // terminal would otherwise consume (Ctrl+F, Ctrl+K, …) are caught before being
-  // sent to the shell, and only while the terminal is focused. Returns true when
-  // the event was consumed (so xterm ignores it).
+  // App-level shortcuts. Routed via window capture before xterm so app panels
+  // work reliably without colliding with browser shortcuts (Ctrl+J, Ctrl+Shift+D/E/M/S/B)
+  // or shell readline keys (Ctrl+K). Returns true when consumed.
   const handleAppShortcut = (e: KeyboardEvent): boolean => {
-    if (e.ctrlKey && !e.shiftKey && !e.altKey && (e.key === 'f' || e.key === 'F')) {
+    const key = e.key.toLowerCase();
+    if (e.ctrlKey && !e.shiftKey && !e.altKey && key === 'f') {
       e.preventDefault();
       setShowSearch(true);
       setTimeout(() => searchInputRef.current?.focus(), 50);
       return true;
     }
-    if (e.ctrlKey && !e.shiftKey && !e.altKey && (e.key === 'i' || e.key === 'I')) {
+    if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && key === 'a') {
       e.preventDefault();
       const next = !showInlineAIRef.current;
       showInlineAIRef.current = next;
@@ -571,17 +571,17 @@ const XTerminal = memo(function XTerminal({
       pushInputStateRef.current();
       return true;
     }
-    if (e.ctrlKey && e.shiftKey && (e.key === 'B' || e.key === 'b')) {
+    if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && key === 'b') {
       e.preventDefault();
       if (useTabStore.getState().settings.commandBlocks) useCommandBlocksStore.getState().togglePanel(sessionId);
       return true;
     }
-    if (e.ctrlKey && !e.shiftKey && !e.altKey && (e.key === 'k' || e.key === 'K')) {
+    if (e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && key === 'k') {
       e.preventDefault();
       if (useTabStore.getState().settings.commandPalette) setShowPalette((v) => !v);
       return true;
     }
-    if (e.ctrlKey && e.shiftKey && (e.key === 'E' || e.key === 'e')) {
+    if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && key === 'e') {
       e.preventDefault();
       if (useTabStore.getState().settings.commandExplain) {
         const cmd = commandBufferRef.current.trim();
@@ -589,22 +589,22 @@ const XTerminal = memo(function XTerminal({
       }
       return true;
     }
-    if (e.ctrlKey && e.shiftKey && (e.key === 'S' || e.key === 's')) {
+    if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && key === 's') {
       e.preventDefault();
       setShowShare((v) => !v);
       return true;
     }
-    if (e.ctrlKey && e.shiftKey && (e.key === 'M' || e.key === 'm')) {
+    if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && key === 'm') {
       e.preventDefault();
       useMonitorStore.getState().toggle();
       return true;
     }
-    if (e.ctrlKey && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+    if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && key === 'd') {
       e.preventDefault();
       useDockerStore.getState().toggle();
       return true;
     }
-    if (e.ctrlKey && e.shiftKey && (e.key === 'K' || e.key === 'k')) {
+    if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && key === 'k') {
       e.preventDefault();
       useKubernetesStore.getState().toggle();
       return true;

@@ -34,14 +34,15 @@ export function HostDialog({ open, setOpen }: { open: boolean, setOpen: React.Di
             }
         })
         const down = (e: KeyboardEvent) => {
-            if (e.key === "j" && (e.metaKey || e.ctrlKey)) {
+            if (e.key.toLowerCase() === "j" && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
                 e.preventDefault()
+                e.stopPropagation()
                 setOpen((open) => !open)
             }
         }
 
-        document.addEventListener("keydown", down)
-        return () => document.removeEventListener("keydown", down)
+        document.addEventListener("keydown", down, true)
+        return () => document.removeEventListener("keydown", down, true)
     }, [setOpen])
 
     const addNewTab = () => {
