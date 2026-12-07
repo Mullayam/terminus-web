@@ -3,7 +3,7 @@
 
 import dot from "dot-object";
 import Dexie, { Table } from "dexie";
-import { Prettify } from "@/lib/types";
+import { Prettify } from "@/types/common";
 import {
     DotPathToNested,
     NestedKeys,
@@ -13,7 +13,7 @@ import {
     TableSchema,
     TableValue,
     UpdatesForTable,
-} from "@/lib/types/idb";
+} from "@/types/idb";
 
 export class IDB<Tables extends { [key: string]: Table }> {
     private db: Dexie & Tables;

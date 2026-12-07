@@ -15,7 +15,7 @@ import type {
   LockType,
   CollabUser,
 } from '../types';
-import type { ThemeName } from '@/pages/ssh-v/components/themes';
+import type { ThemeName } from '@/shared/themes/xtermThemes';
 
 interface CollabStore {
   // ── Connection ──────────────────────────────────────────────────────────

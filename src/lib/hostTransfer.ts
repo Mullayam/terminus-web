@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
-import type { HostsObject } from '@/pages';
+import type { HostsObject } from '@/types/host';
 
 /**
  * Portable import/export of saved SSH/SFTP hosts.

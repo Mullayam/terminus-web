@@ -1,5 +1,5 @@
 const IDB_NAME = 'terminus-web-idb';
-import { HostsObject } from '@/pages';
+import { HostsObject } from '@/types/host';
 import { IDB } from './db-ops'
 import { CreatePKTableSchema } from '@enjoys/react-api/idb'
 import { EntityTable } from 'dexie';

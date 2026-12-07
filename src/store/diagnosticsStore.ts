@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { DiagnosticEntry, DiagnosticCounts } from '@/pages/ssh-v/components/terminal2/diagnostics';
+import type { DiagnosticEntry, DiagnosticCounts } from '@/features/ssh/ai/diagnostics';
 
 interface SessionDiagnostics {
   entries: DiagnosticEntry[];

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useSSHStore } from '@/store/sshStore';
-import { XtermTheme, ThemeName } from '@/pages/ssh-v/components/themes';
+import { XtermTheme, ThemeName } from '@/shared/themes/xtermThemes';
 
 /**
  * Returns the resolved xterm theme for the currently active session.

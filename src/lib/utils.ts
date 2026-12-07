@@ -1,4 +1,4 @@
-import { PermissionFormData } from "@/pages/sftp/components/edit-permission";
+import { PermissionFormData } from "@/features/sftp/components/edit-permission";
 import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
 

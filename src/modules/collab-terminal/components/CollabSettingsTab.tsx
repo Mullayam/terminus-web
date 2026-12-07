@@ -3,7 +3,7 @@
  * Uses collabStore instead of SSHStore for full independence.
  */
 import { Palette } from 'lucide-react';
-import { XtermTheme, ThemeName, themeNames } from '@/pages/ssh-v/components/themes';
+import { XtermTheme, ThemeName, themeNames } from '@/shared/themes/xtermThemes';
 import { useCollabStore } from '../store';
 import { useCollabTheme } from '../hooks';
 

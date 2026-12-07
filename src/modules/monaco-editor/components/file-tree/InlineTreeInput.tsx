@@ -10,7 +10,7 @@
  * - Styled to match the editor theme
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import FileIcon from "@/components/FileIcon";
+import FileIcon from "@/components/common/FileIcon";
 
 export interface InlineTreeInputProps {
   /** Initial value (for rename, the current name) */

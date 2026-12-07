@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 import { Socket } from 'socket.io-client';
-import { ThemeName } from '@/pages/ssh-v/components/themes';
+import { ThemeName } from '@/shared/themes/xtermThemes';
 import { idb } from '@/lib/idb';
 
 export interface SessionFontSettings {

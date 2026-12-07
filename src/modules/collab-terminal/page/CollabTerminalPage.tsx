@@ -26,7 +26,7 @@ import { SerializeAddon } from '@xterm/addon-serialize';
 import { Unicode11Addon } from '@xterm/addon-unicode11';
 
 import { __config } from '@/lib/config';
-import { XtermTheme } from '@/pages/ssh-v/components/themes';
+import { XtermTheme } from '@/shared/themes/xtermThemes';
 import { CollabServerEvent } from '../types/events';
 import { useCollabSocket, useCollabTheme, useCollabTerminalEffects } from '../hooks';
 import { useCollabStore } from '../store';

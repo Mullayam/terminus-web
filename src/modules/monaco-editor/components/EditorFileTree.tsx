@@ -32,7 +32,7 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
-import FileIcon from "@/components/FileIcon";
+import FileIcon from "@/components/common/FileIcon";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import {
   AlertDialog,

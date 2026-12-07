@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { ThemeName } from '@/pages/ssh-v/components/themes';
+import { ThemeName } from '@/shared/themes/xtermThemes';
 import {
   fetchContextEngineVersion,
   getStoredContextEngineVersion,
