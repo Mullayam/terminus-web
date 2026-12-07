@@ -140,12 +140,22 @@ export default function NewSSH() {
         const unsubscribe = listenNewConnectionClick(handleClickOnHostCard)
         return () => unsubscribe()
     }, [hosts, activeTabId])
+
+    // Trigger xterm fit cleanly when switching between kept-alive SSH tabs
+    useEffect(() => {
+        if (!activeTabId) return;
+        const raf = requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+        return () => cancelAnimationFrame(raf);
+    }, [activeTabId]);
+
     return (
         <div className='w-full h-full overflow-hidden'>
             <SessionActivityMonitor />
             {!activeTabId && <StoredHosts hosts={hosts} handleClickOnHostCard={handleClickOnHostCard} onHostsChanged={refreshHosts} />}
             {tabs.map((tab) => (
-                tab.id === activeTabId ? <TerminalTab key={tab.id} sessionId={tab.sessionId} /> : null
+                <div key={tab.id} className={tab.id === activeTabId ? 'w-full h-full' : 'hidden'}>
+                    <TerminalTab sessionId={tab.sessionId} />
+                </div>
             ))}
         </div>
     );

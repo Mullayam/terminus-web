@@ -73,9 +73,12 @@ export default function TerminalTab({ sessionId }: Props) {
     const { setActiveTabData, activeTabData } = useStore()
     const { addSharedSession, addPermissions, deletePermission, deleteSharedSession } = useTerminalStore()
     const activeItem = useSessionView(sessionId);
+    const hasFilesTab = useSidebarState((s) => !!s.filesTabs[sessionId]);
     const setView = useSidebarState((s) => s.setView);
 
     const { tabs, sessions, addSession, updateStatus, updateSftpStatus, activeTabId, loadSessionTheme, loadSessionFont, splitMode, splitTabId, reconnectSignals } = useSSHStore();
+    const activeTabIdRef = useRef(activeTabId);
+    activeTabIdRef.current = activeTabId;
     const socketRef = useRef<Socket | null>(null);
     /** True between a reconnect request and its SSH_READY/error reply. */
     const reconnectingRef = useRef(false);
@@ -173,31 +176,34 @@ export default function TerminalTab({ sessionId }: Props) {
         const handleSFTPStatus = (data: string) => {
             updateSftpStatus(sessionId, true)
         }
-        const handleCLoseSession = () => disconnect(sessionId, activeTabId!)
+        const handleCLoseSession = () => disconnect(sessionId, activeTabIdRef.current ?? sessionId)
 
 
         const storeHandshakeLogs = (data: string) => {
             //  console.log(data)   
         }
         const handleDeleteSession = (socketId: string) => {
-          
-            deletePermission(activeTabId!, socketId)
-            deleteSharedSession(activeTabId!, socketId)
+            const tabKey = activeTabIdRef.current ?? sessionId;
+            deletePermission(tabKey, socketId)
+            deleteSharedSession(tabKey, socketId)
         }
         const handleAddSession = ({ socketId, socketIds }: { socketId: string, socketIds: string[] }) => {
-            addSharedSession(activeTabId!, socketIds)
-            addPermissions(activeTabId!, socketId, '400')
+            const tabKey = activeTabIdRef.current ?? sessionId;
+            addSharedSession(tabKey, socketIds)
+            addPermissions(tabKey, socketId, '400')
         }
         const handleCollabUserJoined = (data: { socketId: string; userCount: number; ip?: string }) => {
-            const current = useTerminalStore.getState().sessionInfo.shared_sessions[activeTabId!];
+            const tabKey = activeTabIdRef.current ?? sessionId;
+            const current = useTerminalStore.getState().sessionInfo.shared_sessions[tabKey];
             const existing = current?.socketIds ?? [];
             if (!existing.includes(data.socketId)) {
-                addSharedSession(activeTabId!, [...existing, data.socketId])
+                addSharedSession(tabKey, [...existing, data.socketId])
             }
-            addPermissions(activeTabId!, data.socketId, '400')
+            addPermissions(tabKey, data.socketId, '400')
         }
         const handleCollabUserLeft = (data: { socketId: string; userCount: number }) => {
-            deleteSharedSession(activeTabId!, data.socketId)
+            const tabKey = activeTabIdRef.current ?? sessionId;
+            deleteSharedSession(tabKey, data.socketId)
         }
         socket.on(SocketEventConstants.session_info, handleAddSession)
         socket.on(SocketEventConstants.COLLAB_USER_JOINED, handleCollabUserJoined)
@@ -232,7 +238,15 @@ export default function TerminalTab({ sessionId }: Props) {
         }
 
 
-    }, [sessionId, activeTabId]);
+    }, [sessionId]);
+
+    // Refit xterm when switching back from SFTP/Widgets in the same tab
+    React.useEffect(() => {
+        if (activeItem === 'Terminal') {
+            const raf = requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+            return () => cancelAnimationFrame(raf);
+        }
+    }, [activeItem]);
 
     // Opened by "restore workspace": connect right away, or pre-fill the form
     // when there's no saved login for the host. Runs after the socket effect.
@@ -348,7 +362,11 @@ export default function TerminalTab({ sessionId }: Props) {
                                     <XTerminal sessionId={sessionId} socket={socketRef.current} />
                                 )}
                             </div>
-                            {activeItem === 'SFTP' && <SshTabFiles sessionId={sessionId} />}
+                            {(hasFilesTab || activeItem === 'SFTP') && (
+                                <div className="w-full h-full min-w-0 min-h-0" style={{ display: activeItem === 'SFTP' ? 'block' : 'none' }}>
+                                    <SshTabFiles sessionId={sessionId} />
+                                </div>
+                            )}
                         </TerminalLayout>
                     </div>
                     {tabs.length !== 0 && sessions[sessionId] && (
