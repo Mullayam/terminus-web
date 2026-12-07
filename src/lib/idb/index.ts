@@ -76,7 +76,16 @@ type Tables = {
     session_themes: EntityTable<SessionThemeRecord, "sessionId">
     shell_history: EntityTable<ShellHistoryRecord, "host">
     widgets: EntityTable<WidgetRecord, "id">
+    /** Cached SFTP directory autocomplete entries. */
     sftp_dir_suggestions: EntityTable<SftpDirSuggestionRecord, "id">
+    dismissed_alerts: EntityTable<DismissedAlertRecord, "hash">
+}
+export interface DismissedAlertRecord {
+    hash: string;
+    kind: string;
+    title: string;
+    body: string;
+    seenAt: number;
 }
 const tables: CreatePKTableSchema<Tables> = {
     all_commands: "++command",
@@ -85,9 +94,10 @@ const tables: CreatePKTableSchema<Tables> = {
     shell_history: "++host",
     widgets: "id",
     // Explicit string key (`${hostKey}::${dirPath}`), not auto-increment.
-    sftp_dir_suggestions: "id,hostKey" as unknown as CreatePKTableSchema<Tables>["sftp_dir_suggestions"]
+    sftp_dir_suggestions: "id,hostKey" as unknown as CreatePKTableSchema<Tables>["sftp_dir_suggestions"],
+    dismissed_alerts: "hash,kind,seenAt" as unknown as CreatePKTableSchema<Tables>["dismissed_alerts"],
 }
-export const idb = new IDB<Tables>(tables, IDB_NAME, 8, [
+export const idb = new IDB<Tables>(tables, IDB_NAME, 9, [
     // v5: drop `session_themes`. Its primary key was changed in-place from
     // `sessionId` to `++sessionId`, which Dexie cannot migrate and made the
     // whole DB fail to open (DatabaseClosedError → hosts stopped storing/showing).
