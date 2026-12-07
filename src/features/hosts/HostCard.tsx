@@ -1,8 +1,19 @@
+import { memo, useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { HostsObject } from '@/types/host';
-import { Trash2, Terminal, Key, Lock, Pencil, FileDown, ArrowUpRight } from 'lucide-react';
+import {
+    ArrowUpRight,
+    Check,
+    Copy,
+    FileDown,
+    Key,
+    Lock,
+    Pencil,
+    Terminal,
+    Trash2,
+} from 'lucide-react';
 import { idb } from '@/lib/idb';
-import { useCallback, useMemo, useState } from 'react';
+import { cn } from '@/lib/utils';
 import { HostExportDialog } from './HostExportDialog';
 
 /* ── Inline SVG icons for OS/platform detection ── */
@@ -58,7 +69,7 @@ type HostBrand = {
     label: string;
 };
 
-function detectHostBrand(username: string, host: string, localName: string): HostBrand {
+export function detectHostBrand(username: string, host: string, localName: string): HostBrand {
     const u = username.toLowerCase();
     const h = host.toLowerCase();
     const n = localName.toLowerCase();
@@ -91,11 +102,26 @@ interface HostCardProps {
     onEdit?: (key: number) => void;
     onDeleted?: () => void;
     index: number;
+    view?: 'grid' | 'list';
+    accent?: 'emerald' | 'sky';
+    actionLabel?: string;
+    isOnline?: boolean;
 }
 
-export function HostCard({ info, onClick, onEdit, onDeleted, index }: HostCardProps) {
+export const HostCard = memo(function HostCard({
+    info,
+    onClick,
+    onEdit,
+    onDeleted,
+    index,
+    view = 'grid',
+    accent = 'emerald',
+    actionLabel = 'Connect',
+    isOnline = false,
+}: HostCardProps) {
     const navigate = useNavigate();
     const [exporting, setExporting] = useState(false);
+    const [copiedSsh, setCopiedSsh] = useState(false);
 
     const handleConnect = useCallback(() => {
         if (onClick) {
@@ -129,6 +155,19 @@ export function HostCard({ info, onClick, onEdit, onDeleted, index }: HostCardPr
 
     const displayName = info.localName || info.host;
     const isKey = info.authMethod === 'privateKey';
+    const portSuffix = info.port && Number(info.port) !== 22 ? `:${info.port}` : '';
+    const sshUri = `${info.username}@${info.host}${portSuffix}`;
+    const sshCommand = `ssh${info.port && Number(info.port) !== 22 ? ` -p ${info.port}` : ''} ${info.username}@${info.host}`;
+
+    const handleCopyUri = useCallback(
+        (e: React.MouseEvent) => {
+            e.stopPropagation();
+            navigator.clipboard.writeText(sshCommand);
+            setCopiedSsh(true);
+            setTimeout(() => setCopiedSsh(false), 1500);
+        },
+        [sshCommand],
+    );
 
     const brand = useMemo(
         () => detectHostBrand(info.username || '', info.host || '', info.localName || ''),
@@ -136,21 +175,138 @@ export function HostCard({ info, onClick, onEdit, onDeleted, index }: HostCardPr
     );
     const BrandIcon = brand.icon;
 
+    const hoverBorder =
+        accent === 'sky' ? 'hover:border-sky-500/40' : 'hover:border-emerald-500/40';
+    const glowGradient =
+        accent === 'sky' ? 'via-sky-400/50' : 'via-emerald-400/50';
+    const actionColor =
+        accent === 'sky' ? 'text-sky-400' : 'text-emerald-400';
+
+    if (view === 'list') {
+        return (
+            <div
+                onClick={handleConnect}
+                className={cn(
+                    'group relative flex items-center justify-between gap-4 rounded-xl border border-white/[0.08] bg-[#0f1014]/90 px-4 py-3 cursor-pointer transition-all duration-150 hover:bg-[#14161c]',
+                    hoverBorder,
+                )}
+            >
+                <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    <div className="relative shrink-0">
+                        <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${brand.gradient} ${brand.border} border flex items-center justify-center`}>
+                            <span className={`${brand.text} select-none`}>
+                                <BrandIcon size={17} />
+                            </span>
+                        </div>
+                        <span
+                            className={cn(
+                                'absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#0f1014]',
+                                isOnline ? 'bg-emerald-400' : brand.dot,
+                            )}
+                        />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <h3 className="text-sm font-semibold text-zinc-100 truncate">
+                                {displayName}
+                            </h3>
+                            {isOnline && (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-px text-[10px] font-medium text-emerald-400 shrink-0">
+                                    Live
+                                </span>
+                            )}
+                        </div>
+                        <div className="flex items-center gap-2 mt-0.5 text-xs font-mono text-zinc-400 truncate">
+                            <Terminal size={11} className="text-zinc-500 shrink-0" />
+                            <span className="truncate">{sshUri}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="hidden sm:flex items-center gap-2 shrink-0">
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-md border border-white/[0.06] text-[10.5px] font-medium bg-white/[0.03] ${brand.text}`}>
+                        {brand.label}
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-white/[0.06] text-[10.5px] text-zinc-400 bg-white/[0.03]">
+                        {isKey ? <Key size={10} className="text-amber-400" /> : <Lock size={10} className="text-emerald-400" />}
+                        {isKey ? 'SSH Key' : 'Password'}
+                    </span>
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0">
+                    <button
+                        type="button"
+                        onClick={handleCopyUri}
+                        className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.06] transition-colors"
+                        title={`Copy: ${sshCommand}`}
+                    >
+                        {copiedSsh ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+                    </button>
+                    {onEdit && (
+                        <button
+                            type="button"
+                            onClick={handleEdit}
+                            className="p-1.5 rounded-md text-zinc-500 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
+                            title="Edit host"
+                        >
+                            <Pencil size={13} />
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        onClick={handleExport}
+                        className="p-1.5 rounded-md text-zinc-500 hover:text-sky-400 hover:bg-sky-500/10 transition-colors"
+                        title="Export host"
+                    >
+                        <FileDown size={13} />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleDelete}
+                        className="p-1.5 rounded-md text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                        title="Delete host"
+                    >
+                        <Trash2 size={13} />
+                    </button>
+                    <span className={cn('ml-2 inline-flex items-center gap-1 text-xs font-medium', actionColor)}>
+                        {actionLabel} <ArrowUpRight size={13} />
+                    </span>
+                </div>
+
+                <HostExportDialog
+                    hosts={exporting ? [info] : null}
+                    onClose={() => setExporting(false)}
+                    filename={`terminus-host-${(displayName || 'host').replace(/[^a-z0-9._-]+/gi, '-')}`}
+                />
+            </div>
+        );
+    }
+
     return (
         <div
             onClick={handleConnect}
-            className="group relative rounded-xl border border-white/[0.08] bg-[#0f1014]/90 p-4 cursor-pointer
-                       transition-all duration-200 hover:bg-[#14161c] hover:border-emerald-500/35 hover:shadow-xl hover:shadow-black/40
-                       hover:-translate-y-0.5 overflow-hidden"
+            className={cn(
+                'group relative rounded-2xl border border-white/[0.08] bg-[#0f1014]/90 p-4 cursor-pointer transition-all duration-200 hover:bg-[#14161c] hover:shadow-2xl hover:shadow-black/50 hover:-translate-y-0.5 overflow-hidden',
+                hoverBorder,
+            )}
         >
-            {/* Subtle top hairline glow on hover */}
-            <div className="pointer-events-none absolute inset-x-8 -top-px h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            {/* Subtle top hairline glow */}
+            <div className={cn('pointer-events-none absolute inset-x-8 -top-px h-px bg-gradient-to-r from-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity', glowGradient)} />
 
-            {/* Actions — top-right, visible on hover */}
-            <div className="absolute top-3 right-3 flex items-center gap-0.5 rounded-lg border border-white/[0.08] bg-[#09090b]/90 p-0.5 backdrop-blur-sm
-                            opacity-0 group-hover:opacity-100 transition-all duration-150">
+            {/* Top-right floating actions on hover */}
+            <div className="absolute top-3 right-3 flex items-center gap-0.5 rounded-lg border border-white/[0.08] bg-[#09090b]/95 p-0.5 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-150 z-10">
+                <button
+                    type="button"
+                    onClick={handleCopyUri}
+                    className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06] transition-colors"
+                    title={`Copy: ${sshCommand}`}
+                >
+                    {copiedSsh ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+                </button>
                 {onEdit && (
                     <button
+                        type="button"
                         onClick={handleEdit}
                         className="p-1.5 rounded-md text-zinc-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
                         title="Edit host"
@@ -159,6 +315,7 @@ export function HostCard({ info, onClick, onEdit, onDeleted, index }: HostCardPr
                     </button>
                 )}
                 <button
+                    type="button"
                     onClick={handleExport}
                     className="p-1.5 rounded-md text-zinc-400 hover:text-sky-400 hover:bg-sky-500/10 transition-colors"
                     title="Export host"
@@ -166,6 +323,7 @@ export function HostCard({ info, onClick, onEdit, onDeleted, index }: HostCardPr
                     <FileDown size={13} />
                 </button>
                 <button
+                    type="button"
                     onClick={handleDelete}
                     className="p-1.5 rounded-md text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
                     title="Delete host"
@@ -175,31 +333,39 @@ export function HostCard({ info, onClick, onEdit, onDeleted, index }: HostCardPr
             </div>
 
             <div className="flex items-start gap-3.5">
-                {/* Avatar — OS/platform icon */}
                 <div className="relative shrink-0">
                     <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${brand.gradient} ${brand.border} border flex items-center justify-center shadow-inner`}>
                         <span className={`${brand.text} select-none`}>
                             <BrandIcon size={19} />
                         </span>
                     </div>
-                    <span className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${brand.dot} ring-2 ring-[#0f1014]`} />
+                    <span
+                        className={cn(
+                            'absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#0f1014]',
+                            isOnline ? 'bg-emerald-400 animate-pulse' : brand.dot,
+                        )}
+                    />
                 </div>
 
-                {/* Info */}
-                <div className="flex-1 min-w-0 pt-0.5 pr-2 group-hover:pr-20 transition-all">
-                    <h3 className="text-sm font-semibold text-zinc-100 truncate leading-tight">
-                        {displayName}
-                    </h3>
-                    <div className="flex items-center gap-1.5 mt-1.5">
-                        <Terminal size={12} className="text-zinc-500 shrink-0" />
-                        <span className="text-xs font-mono text-zinc-400 truncate">
-                            {info.username}@{info.host}{info.port && info.port !== 22 ? `:${info.port}` : ''}
-                        </span>
+                <div className="flex-1 min-w-0 pt-0.5 pr-1 group-hover:pr-24 transition-all">
+                    <div className="flex items-center gap-2 min-w-0">
+                        <h3 className="text-sm font-semibold text-zinc-100 truncate leading-tight">
+                            {displayName}
+                        </h3>
+                        {isOnline && (
+                            <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-px text-[9.5px] font-medium text-emerald-400 shrink-0">
+                                Live
+                            </span>
+                        )}
+                    </div>
+                    <div className="flex items-center gap-1.5 mt-1.5 rounded-md border border-white/[0.05] bg-black/25 px-2 py-1">
+                        <Terminal size={11} className="text-zinc-500 shrink-0" />
+                        <span className="text-[11.5px] font-mono text-zinc-300 truncate">{sshUri}</span>
                     </div>
                 </div>
             </div>
 
-            {/* Footer tags + connect indicator */}
+            {/* Footer tags + connect CTA */}
             <div className="flex items-center justify-between gap-2 mt-3.5 pt-3 border-t border-white/[0.06]">
                 <div className="flex items-center gap-1.5">
                     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-white/[0.06] text-[10.5px] font-medium bg-white/[0.03] ${brand.text}`}>
@@ -211,8 +377,8 @@ export function HostCard({ info, onClick, onEdit, onDeleted, index }: HostCardPr
                     </span>
                 </div>
 
-                <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                    Connect <ArrowUpRight size={12} />
+                <span className={cn('inline-flex items-center gap-0.5 text-[11px] font-medium opacity-75 group-hover:opacity-100 transition-opacity', actionColor)}>
+                    {actionLabel} <ArrowUpRight size={12} />
                 </span>
             </div>
 
@@ -223,4 +389,4 @@ export function HostCard({ info, onClick, onEdit, onDeleted, index }: HostCardPr
             />
         </div>
     );
-}
+});

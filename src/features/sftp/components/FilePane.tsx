@@ -734,7 +734,17 @@ export function FilePane({
                         onChange={(e) => handleFilterChange(e.target.value)}
                         className="h-7 w-40 text-xs bg-white/[0.03] border-white/[0.08] focus:border-sky-500/50 text-zinc-200 placeholder:text-zinc-500"
                       />
-                      <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06]">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 px-2 rounded-lg text-xs text-sky-300 border border-sky-500/25 bg-sky-500/10 hover:bg-sky-500/20 gap-1"
+                        onClick={() => setOpen(true)}
+                        title="Upload file or folder"
+                      >
+                        <Upload className="h-3 w-3" />
+                        <span className="hidden md:inline">Upload</span>
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06]" onClick={handleHiddenFilesFilter} title={`${showHiddenFiles ? "Hide" : "Show"} dot files`}>
                         <Filter className="h-3.5 w-3.5" />
                       </Button>
                       <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-zinc-400 hover:text-emerald-400 hover:bg-emerald-500/10" onClick={() => setNewItemDialog({ open: true, type: "file" })} title="New File">
@@ -749,16 +759,6 @@ export function FilePane({
                             label: `${showHiddenFiles ? "Hide" : "Show"} Hidden Files`,
                             action: () => handleHiddenFilesFilter(),
                             disabled: false,
-                          },
-                          {
-                            label: "New File",
-                            action: () => console.log(""),
-                            disabled: true,
-                          },
-                          {
-                            label: "New Folder",
-                            action: () => console.log(""),
-                            disabled: true,
                           },
                           {
                             label: "Upload File/Folder",
@@ -803,6 +803,27 @@ export function FilePane({
                 </div>
               </div>
 
+              {/* Directory Telemetry Strip */}
+              <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-white/[0.05] bg-[#0b0c10] text-[11px] text-zinc-500 shrink-0">
+                <div className="flex items-center gap-2 font-mono">
+                  <span>
+                    {filteredFiles.filter((f) => f.type === "d").length} folders ·{" "}
+                    {filteredFiles.filter((f) => f.type !== "d").length} files
+                  </span>
+                  <span className="text-zinc-700">•</span>
+                  <button
+                    type="button"
+                    onClick={handleHiddenFilesFilter}
+                    className="hover:text-zinc-300 transition-colors"
+                  >
+                    Hidden: {showHiddenFiles ? "Visible" : "Hidden"}
+                  </button>
+                </div>
+                <span className="hidden sm:inline text-[10.5px] text-zinc-600">
+                  Drag &amp; drop files or folders anywhere to upload
+                </span>
+              </div>
+
               <ScrollArea className="flex-grow relative bg-[#09090b]">
                 {loading ? (
                   <div className="absolute inset-0 bg-[#09090b]/80 backdrop-blur-sm flex flex-col items-center justify-center gap-2 z-10">
@@ -832,9 +853,9 @@ export function FilePane({
               </ScrollArea>
 
               {isExtracting && (
-                <div className="fixed bottom-5 right-4 z-[1000] flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white/95 dark:bg-gray-800/95 px-4 py-3 shadow-xl">
-                  <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
-                  <span className="text-sm text-gray-900 dark:text-white">Extracting archive…</span>
+                <div className="fixed bottom-5 right-4 z-[1000] flex items-center gap-2 rounded-xl border border-white/[0.09] bg-[#0f1014]/95 px-4 py-3 shadow-2xl backdrop-blur-xl">
+                  <Loader2 className="h-4 w-4 animate-spin text-sky-400" />
+                  <span className="text-xs font-medium text-zinc-100">Extracting archive…</span>
                 </div>
               )}
 

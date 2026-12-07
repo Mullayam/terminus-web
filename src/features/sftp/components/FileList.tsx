@@ -789,15 +789,15 @@ export function FileList({
       };
     }, [socket]);
     return (
-      <div className="w-full p-2" ref={fileListContainerRef}>
-        <div className="rounded-xl border border-white/[0.07] bg-[#0c0d11] overflow-hidden">
+      <div className="w-full p-3" ref={fileListContainerRef}>
+        <div className="rounded-xl border border-white/[0.07] bg-[#0c0d11]/95 overflow-hidden shadow-lg shadow-black/30">
           <Table>
             <TableHeader className="bg-white/[0.02]">
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id} className="border-white/[0.07] hover:bg-transparent">
                   {headerGroup.headers.map((header) => {
                     return (
-                      <TableHead key={header.id}>
+                      <TableHead key={header.id} className="h-9 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                         {header.isPlaceholder
                           ? null
                           : flexRender(
@@ -816,6 +816,7 @@ export function FileList({
                   <TableRow
                     key={index}
                     data-state={row.getIsSelected() && "selected"}
+                    className="border-white/[0.05] hover:bg-sky-500/[0.04] data-[state=selected]:bg-sky-500/[0.08] transition-colors"
                   >
                     {row.getVisibleCells().map((cell: any) => (
                       <ContextModal
@@ -1012,12 +1013,12 @@ export function FileList({
                   </TableRow>
                 ))
               ) : (
-                <TableRow>
+                <TableRow className="hover:bg-transparent">
                   <TableCell
                     colSpan={columns.length}
-                    className="h-24 text-center"
+                    className="h-32 text-center text-xs text-zinc-500"
                   >
-                    No results.
+                    This directory is empty or no files match your filter.
                   </TableCell>
                 </TableRow>
               )}

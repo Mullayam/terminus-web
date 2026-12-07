@@ -1,17 +1,42 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { Loader2, X, Server, User, KeyRound, Lock, Upload, FileKey, Save, RotateCcw, Hash } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Textarea } from "@/components/ui/textarea"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { UseFormReturn } from "react-hook-form"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Eye, EyeOff } from 'lucide-react';
-import { useState, useCallback, useRef, useMemo } from "react"
-import { useSSHStore } from "@/store/sshStore"
+import {
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  FileKey,
+  FolderOpen,
+  Hash,
+  KeyRound,
+  Loader2,
+  Lock,
+  RotateCcw,
+  Save,
+  Server,
+  ShieldCheck,
+  Terminal,
+  Upload,
+  User,
+  X,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { UseFormReturn } from "react-hook-form";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useCallback, useRef, useState } from "react";
+import { useSSHStore } from "@/store/sshStore";
+import { cn } from "@/lib/utils";
 
 /* ── Inline SVG icons for username detection ── */
 
@@ -47,38 +72,86 @@ function detectUsernameBrand(username: string): UsernameBrand {
   const u = username.toLowerCase().trim();
   if (!u) return null;
 
-  if (u === 'ubuntu') {
-    return { icon: UbuntuIcon, color: 'text-orange-400', gradient: 'from-orange-500/20 to-orange-500/5', border: 'border-orange-500/20', label: 'Ubuntu' };
+  if (u === "ubuntu") {
+    return {
+      icon: UbuntuIcon,
+      color: "text-orange-400",
+      gradient: "from-orange-500/20 to-orange-500/5",
+      border: "border-orange-500/25",
+      label: "Ubuntu",
+    };
   }
-  if (u.startsWith('ec2') || u === 'aws' || u === 'amazon') {
-    return { icon: AWSIcon, color: 'text-amber-400', gradient: 'from-amber-500/20 to-amber-500/5', border: 'border-amber-500/20', label: 'AWS' };
+  if (u.startsWith("ec2") || u === "aws" || u === "amazon") {
+    return {
+      icon: AWSIcon,
+      color: "text-amber-400",
+      gradient: "from-amber-500/20 to-amber-500/5",
+      border: "border-amber-500/25",
+      label: "AWS",
+    };
   }
-  if (u === 'root' || u === 'admin') {
-    return { icon: LinuxIcon, color: 'text-yellow-400', gradient: 'from-yellow-500/20 to-yellow-500/5', border: 'border-yellow-500/20', label: 'Linux' };
+  if (u === "root" || u === "admin") {
+    return {
+      icon: LinuxIcon,
+      color: "text-yellow-400",
+      gradient: "from-yellow-500/20 to-yellow-500/5",
+      border: "border-yellow-500/25",
+      label: "Linux",
+    };
   }
-  if (u === 'debian') {
-    return { icon: LinuxIcon, color: 'text-red-400', gradient: 'from-red-500/20 to-red-500/5', border: 'border-red-500/20', label: 'Debian' };
+  if (u === "debian") {
+    return {
+      icon: LinuxIcon,
+      color: "text-red-400",
+      gradient: "from-red-500/20 to-red-500/5",
+      border: "border-red-500/25",
+      label: "Debian",
+    };
   }
-  if (u === 'centos') {
-    return { icon: LinuxIcon, color: 'text-purple-400', gradient: 'from-purple-500/20 to-purple-500/5', border: 'border-purple-500/20', label: 'CentOS' };
+  if (u === "centos") {
+    return {
+      icon: LinuxIcon,
+      color: "text-purple-400",
+      gradient: "from-purple-500/20 to-purple-500/5",
+      border: "border-purple-500/25",
+      label: "CentOS",
+    };
   }
-  if (u === 'pi' || u === 'raspberry') {
-    return { icon: LinuxIcon, color: 'text-pink-400', gradient: 'from-pink-500/20 to-pink-500/5', border: 'border-pink-500/20', label: 'Raspberry Pi' };
+  if (u === "pi" || u === "raspberry") {
+    return {
+      icon: LinuxIcon,
+      color: "text-pink-400",
+      gradient: "from-pink-500/20 to-pink-500/5",
+      border: "border-pink-500/25",
+      label: "Raspberry Pi",
+    };
   }
   return null;
 }
 
+const USERNAME_PRESETS = ["root", "ubuntu", "ec2-user", "admin", "debian"] as const;
 
-
-export default function SSHConnectionForm<T>({ form, handleSubmit, isLoading, children
+export default function SSHConnectionForm<T>({
+  form,
+  handleSubmit,
+  isLoading,
+  children,
+  mode = "ssh",
 }: {
-  form: UseFormReturn<any, any, any>,
-  handleSubmit: (data: any) => Promise<void>
-  isLoading: boolean,
-  children?: React.ReactNode
+  form: UseFormReturn<any, any, any>;
+  handleSubmit: (data: any) => Promise<void>;
+  isLoading: boolean;
+  children?: React.ReactNode;
+  mode?: "ssh" | "sftp";
 }) {
-
-  const { removeTab, activeTabId, tabs, setActiveTab, sessions, removeSession } = useSSHStore()
+  const activeTabId = useSSHStore((s) => s.activeTabId);
+  const removeTab = useSSHStore((s) => s.removeTab);
+  const removeSession = useSSHStore((s) => s.removeSession);
+  const sessionError = useSSHStore((s) =>
+    s.activeTabId && s.sessions[s.activeTabId]?.status === "error"
+      ? s.sessions[s.activeTabId]?.error
+      : null,
+  );
 
   const [showPassword, setShowPassword] = useState(false);
   const [showPrivateKey, setShowPrivateKey] = useState(false);
@@ -87,297 +160,313 @@ export default function SSHConnectionForm<T>({ form, handleSubmit, isLoading, ch
 
   const handleCloseForm = () => {
     if (activeTabId) {
-      removeSession(activeTabId)
-      removeTab(activeTabId)
+      removeSession(activeTabId);
+      removeTab(activeTabId);
     }
-  }
+  };
 
-  // Read uploaded file as UTF-8 and set privateKeyText
   const handleFileUpload = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (!file) return;
-
       setFileName(file.name);
-
       try {
-        const text = await file.text(); // reads as UTF-8 by default
-        form.setValue('privateKeyText', text, { shouldValidate: true });
+        const text = await file.text();
+        form.setValue("privateKeyText", text, { shouldValidate: true });
       } catch (err) {
-        console.error('Failed to read file:', err);
+        console.error("Failed to read file:", err);
       }
     },
     [form],
   );
 
-  const triggerFileSelect = () => {
-    fileInputRef.current?.click();
-  };
+  const triggerFileSelect = () => fileInputRef.current?.click();
 
-  // Detect brand from current username for header icon
-  const currentUsername = form.watch('username') || '';
+  const currentHost = form.watch("host") || "";
+  const currentPort = form.watch("port") || 22;
+  const currentUsername = form.watch("username") || "";
+  const currentAuth = form.watch("authMethod") || "password";
+  const currentSave = form.watch("saveCredentials");
+  const currentAlias = form.watch("localName") || "";
+
   const headerBrand = detectUsernameBrand(currentUsername);
+  const isSftp = mode === "sftp";
+  const resolvedCommand = isSftp
+    ? `sftp${Number(currentPort) !== 22 ? ` -P ${currentPort}` : ""} ${currentUsername || "user"}@${currentHost || "host"}`
+    : `ssh${Number(currentPort) !== 22 ? ` -p ${currentPort}` : ""} ${currentUsername || "user"}@${currentHost || "host"}`;
 
   return (
-    <div className="flex items-center justify-center p-4 sm:p-6 w-full h-full saas-surface overflow-y-auto">
-      <div className="w-full max-w-lg my-auto">
-        {/* Header */}
+    <div className="flex items-center justify-center p-4 sm:p-6 w-full h-full saas-surface overflow-y-auto scrollbar-green">
+      <div className="w-full max-w-4xl my-auto">
+        {/* Top Studio Title Bar */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl bg-gradient-to-br flex items-center justify-center border transition-all duration-300 shadow-lg ${
-              headerBrand 
-                ? `${headerBrand.gradient} ${headerBrand.border} ${headerBrand.color}`
-                : 'from-emerald-500/20 to-emerald-500/5 border-emerald-500/30 text-emerald-400'
-            }`}>
+            <div
+              className={cn(
+                "w-10 h-10 rounded-xl bg-gradient-to-br flex items-center justify-center border transition-all duration-300 shadow-lg",
+                headerBrand
+                  ? `${headerBrand.gradient} ${headerBrand.border} ${headerBrand.color}`
+                  : isSftp
+                    ? "from-sky-500/20 to-sky-500/5 border-sky-500/30 text-sky-400"
+                    : "from-emerald-500/20 to-emerald-500/5 border-emerald-500/30 text-emerald-400",
+              )}
+            >
               {headerBrand ? (
                 <headerBrand.icon size={20} />
+              ) : isSftp ? (
+                <FolderOpen size={18} />
               ) : (
                 <Server size={18} />
               )}
             </div>
             <div>
               <h1 className="text-base font-semibold text-zinc-100 flex items-center gap-2">
-                New Connection
+                {isSftp ? "New SFTP Connection" : "New SSH Connection"}
+                <span
+                  className={cn(
+                    "text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-md border",
+                    isSftp
+                      ? "border-sky-500/30 bg-sky-500/10 text-sky-400"
+                      : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
+                  )}
+                >
+                  {isSftp ? "SFTP" : "SSH2"}
+                </span>
                 {headerBrand && (
-                  <span className={`text-[11px] font-medium px-2 py-0.5 rounded-md border border-white/[0.06] ${headerBrand.color} bg-white/[0.04]`}>
+                  <span
+                    className={`text-[11px] font-medium px-2 py-0.5 rounded-md border border-white/[0.06] ${headerBrand.color} bg-white/[0.04]`}
+                  >
                     {headerBrand.label}
                   </span>
                 )}
               </h1>
-              <p className="text-xs text-zinc-500">Establish an encrypted SSH tunnel</p>
+              <p className="text-xs text-zinc-500">
+                {isSftp
+                  ? "Configure remote filesystem credentials over encrypted SSH"
+                  : "Establish an interactive terminal tunnel over WebSocket SSH2"}
+              </p>
             </div>
           </div>
-          {children ? children : (
+
+          {children ? (
+            children
+          ) : (
             <button
+              type="button"
               onClick={handleCloseForm}
-              className="p-2 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.06] transition-colors"
+              className="p-2 rounded-lg border border-white/[0.07] bg-white/[0.02] text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06] transition-colors"
               title="Close connection form"
             >
-              <X size={17} />
+              <X size={16} />
             </button>
           )}
         </div>
 
-        {/* Form Card */}
-        <div className="relative rounded-2xl border border-white/[0.08] bg-[#0f1014]/95 shadow-2xl shadow-black/60 overflow-hidden max-h-[calc(100vh-11rem)] flex flex-col">
-          <div className="pointer-events-none absolute inset-x-12 -top-px h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col h-full min-h-0">
-              {/* Scrollable content */}
-              <div className="flex-1 overflow-y-auto p-5 space-y-5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-emerald-500/20 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-emerald-500/40">
-                {/* Host & Port Row */}
-                <div className="grid grid-cols-3 gap-3">
-                <FormField
-                  control={form.control}
-                  name="host"
-                  render={({ field }) => (
-                    <FormItem className="col-span-2">
-                      <FormLabel className="text-xs text-gray-400 flex items-center gap-1.5">
-                        <Server size={12} />
-                        Host
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="example.com or 192.168.1.1"
-                          className="bg-white/[0.03] border-white/[0.08] focus:border-emerald-500/50 text-gray-200 placeholder:text-gray-600"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage className="text-xs text-orange-400" />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="port"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-xs text-gray-400 flex items-center gap-1.5">
-                        <Hash size={12} />
-                        Port
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          placeholder="22"
-                          className="bg-white/[0.03] border-white/[0.08] focus:border-emerald-500/50 text-gray-200 placeholder:text-gray-600"
-                          {...field}
-                          onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : '')}
-                        />
-                      </FormControl>
-                      <FormMessage className="text-xs text-orange-400" />
-                    </FormItem>
-                  )}
-                />
-              </div>
+        {/* Two-Column Connection Studio */}
+        <div className="flex flex-col md:flex-row gap-4 items-stretch">
+          {/* Primary Form Card */}
+          <div className="relative flex-1 rounded-2xl border border-white/[0.08] bg-[#0f1014]/95 shadow-2xl shadow-black/60 overflow-hidden flex flex-col">
+            <div
+              className={cn(
+                "pointer-events-none absolute inset-x-12 -top-px h-px bg-gradient-to-r from-transparent to-transparent",
+                isSftp ? "via-sky-400/50" : "via-emerald-400/50",
+              )}
+            />
 
-              {/* Username */}
-              <FormField
-                control={form.control}
-                name="username"
-                render={({ field }) => {
-                  const brand = detectUsernameBrand(field.value || '');
-                  return (
-                    <FormItem>
-                      <FormLabel className="text-xs text-gray-400 flex items-center gap-1.5">
-                        <User size={12} />
-                        Username
-                        {brand && (
-                          <span className={`ml-auto flex items-center gap-1 ${brand.color}`}>
-                            <brand.icon size={12} />
-                            <span className="text-[10px]">{brand.label}</span>
-                          </span>
-                        )}
-                      </FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Input
-                            placeholder="root, ubuntu, ec2-user..."
-                            className={`bg-white/[0.03] border-white/[0.08] focus:border-emerald-500/50 text-gray-200 placeholder:text-gray-600 ${brand ? 'pr-9' : ''}`}
-                            {...field}
-                          />
-                          {brand && (
-                            <div className={`absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none ${brand.color}`}>
-                              <brand.icon size={16} />
-                            </div>
-                          )}
-                        </div>
-                      </FormControl>
-                      <FormMessage className="text-xs text-orange-400" />
-                    </FormItem>
-                  );
-                }}
-              />
-
-              {/* Auth Method */}
-              <FormField
-                control={form.control}
-                name="authMethod"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-xs text-gray-400">Authentication</FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="flex gap-2 pt-1"
-                      >
-                        <label
-                          className={`flex-1 flex items-center gap-2 px-3 py-2.5 rounded-lg border cursor-pointer transition-all
-                            ${field.value === 'password'
-                              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
-                              : 'border-white/[0.08] bg-white/[0.02] text-gray-400 hover:border-white/[0.15]'
-                            }`}
-                        >
-                          <RadioGroupItem value="password" className="sr-only" />
-                          <Lock size={14} />
-                          <span className="text-sm">Password</span>
-                        </label>
-                        <label
-                          className={`flex-1 flex items-center gap-2 px-3 py-2.5 rounded-lg border cursor-pointer transition-all
-                            ${field.value === 'privateKey'
-                              ? 'border-amber-500/40 bg-amber-500/10 text-amber-400'
-                              : 'border-white/[0.08] bg-white/[0.02] text-gray-400 hover:border-white/[0.15]'
-                            }`}
-                        >
-                          <RadioGroupItem value="privateKey" className="sr-only" />
-                          <KeyRound size={14} />
-                          <span className="text-sm">Private Key</span>
-                        </label>
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage className="text-xs text-orange-400" />
-                  </FormItem>
-                )}
-              />
-
-              {/* Password / Private Key - smooth transition */}
-              <div className="transition-all duration-300 ease-in-out overflow-hidden">
-                {form.watch("authMethod") === "password" ? (
-                  <FormField
-                    control={form.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-xs text-gray-400 flex items-center gap-1.5">
-                          <Lock size={12} />
-                          Password
-                        </FormLabel>
-                        <FormControl>
-                          <div className="relative">
-                            <Input
-                              type={showPassword ? "text" : "password"}
-                              placeholder="Enter your password"
-                              className="bg-white/[0.03] border-white/[0.08] focus:border-emerald-500/50 text-gray-200 placeholder:text-gray-600 pr-10"
-                              {...field}
-                            />
-                            <button
-                              type="button"
-                              className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-300 transition-colors"
-                              onClick={() => setShowPassword(!showPassword)}
-                            >
-                              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                            </button>
-                          </div>
-                        </FormControl>
-                        <FormMessage className="text-xs text-orange-400" />
-                      </FormItem>
-                    )}
-                  />
-                ) : (
-                <div className="space-y-3">
-                  <FormLabel className="text-xs text-gray-400 flex items-center gap-1.5">
-                    <FileKey size={12} />
-                    Private Key
-                  </FormLabel>
-                  <Tabs defaultValue="paste" className="w-full">
-                    <TabsList className="w-full bg-white/[0.03] border border-white/[0.06] p-1 h-auto">
-                      <TabsTrigger
-                        value="paste"
-                        className="flex-1 text-xs data-[state=active]:bg-amber-500/15 data-[state=active]:text-amber-400 text-gray-500"
-                      >
-                        Paste Key
-                      </TabsTrigger>
-                      <TabsTrigger
-                        value="file"
-                        className="flex-1 text-xs data-[state=active]:bg-amber-500/15 data-[state=active]:text-amber-400 text-gray-500"
-                      >
-                        Upload File
-                      </TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="paste" className="mt-3 max-w-full overflow-hidden">
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(handleSubmit)}
+                className="flex flex-col h-full min-h-0"
+              >
+                <div className="flex-1 overflow-y-auto p-5 space-y-4 max-h-[calc(100vh-14.5rem)] scrollbar-green">
+                  {/* Endpoint Block */}
+                  <div className="rounded-xl border border-white/[0.06] bg-white/[0.015] p-3.5 space-y-3">
+                    <div className="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-500">
+                      Endpoint
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <FormField
                         control={form.control}
-                        name="privateKeyText"
+                        name="host"
+                        render={({ field }) => (
+                          <FormItem className="sm:col-span-2">
+                            <FormLabel className="text-xs text-zinc-400 flex items-center gap-1.5">
+                              <Server size={12} />
+                              Host / IP
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="example.com or 192.168.1.1"
+                                className="h-9 bg-black/30 border-white/[0.08] focus:border-emerald-500/50 text-zinc-100 font-mono text-xs placeholder:text-zinc-600"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage className="text-xs text-orange-400" />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="port"
                         render={({ field }) => (
                           <FormItem>
+                            <FormLabel className="text-xs text-zinc-400 flex items-center gap-1.5">
+                              <Hash size={12} />
+                              Port
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                placeholder="22"
+                                className="h-9 bg-black/30 border-white/[0.08] focus:border-emerald-500/50 text-zinc-100 font-mono text-xs placeholder:text-zinc-600"
+                                {...field}
+                                onChange={(e) =>
+                                  field.onChange(e.target.value ? parseInt(e.target.value) : "")
+                                }
+                              />
+                            </FormControl>
+                            <FormMessage className="text-xs text-orange-400" />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Identity Block */}
+                  <div className="rounded-xl border border-white/[0.06] bg-white/[0.015] p-3.5 space-y-3">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-500">
+                        Identity
+                      </span>
+                      <div className="flex items-center gap-1 flex-wrap">
+                        {USERNAME_PRESETS.map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() =>
+                              form.setValue("username", preset, { shouldValidate: true })
+                            }
+                            className={cn(
+                              "px-2 py-0.5 rounded-md border text-[10.5px] font-mono transition-colors",
+                              currentUsername === preset
+                                ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                                : "border-white/[0.06] bg-white/[0.02] text-zinc-500 hover:text-zinc-200 hover:border-white/[0.12]",
+                            )}
+                          >
+                            {preset}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <FormField
+                      control={form.control}
+                      name="username"
+                      render={({ field }) => {
+                        const brand = detectUsernameBrand(field.value || "");
+                        return (
+                          <FormItem>
+                            <FormLabel className="text-xs text-zinc-400 flex items-center gap-1.5">
+                              <User size={12} />
+                              Username
+                            </FormLabel>
                             <FormControl>
                               <div className="relative">
-                                {showPrivateKey ? (
-                                  <Textarea
-                                    placeholder="-----BEGIN OPENSSH PRIVATE KEY-----&#10;...&#10;-----END OPENSSH PRIVATE KEY-----"
-                                    className="min-h-[140px] w-full bg-white/[0.03] border-white/[0.08] focus:border-amber-500/50 text-gray-200 placeholder:text-gray-600 font-mono text-xs resize-none pr-10"
-                                    {...field}
-                                  />
-                                ) : (
+                                <Input
+                                  placeholder="root, ubuntu, ec2-user..."
+                                  className={cn(
+                                    "h-9 bg-black/30 border-white/[0.08] focus:border-emerald-500/50 text-zinc-100 font-mono text-xs placeholder:text-zinc-600",
+                                    brand && "pr-9",
+                                  )}
+                                  {...field}
+                                />
+                                {brand && (
                                   <div
-                                    className="min-h-[140px] w-full bg-white/[0.03] border border-white/[0.08] rounded-md px-3 py-2 font-mono text-xs text-gray-500 cursor-text overflow-hidden"
-                                    onClick={() => setShowPrivateKey(true)}
+                                    className={`absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none ${brand.color}`}
                                   >
-                                    {field.value ? (
-                                      <span className="select-none">{'•'.repeat(Math.min(field.value.length, 200))}</span>
-                                    ) : (
-                                      <span className="text-gray-600">-----BEGIN OPENSSH PRIVATE KEY-----<br />...<br />-----END OPENSSH PRIVATE KEY-----</span>
-                                    )}
+                                    <brand.icon size={15} />
                                   </div>
                                 )}
+                              </div>
+                            </FormControl>
+                            <FormMessage className="text-xs text-orange-400" />
+                          </FormItem>
+                        );
+                      }}
+                    />
+                  </div>
+
+                  {/* Authentication Block */}
+                  <div className="rounded-xl border border-white/[0.06] bg-white/[0.015] p-3.5 space-y-3">
+                    <FormField
+                      control={form.control}
+                      name="authMethod"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-500">
+                            Authentication Method
+                          </FormLabel>
+                          <FormControl>
+                            <RadioGroup
+                              onValueChange={field.onChange}
+                              defaultValue={field.value}
+                              className="grid grid-cols-2 gap-2 pt-1"
+                            >
+                              <label
+                                className={cn(
+                                  "flex items-center gap-2 px-3 py-2.5 rounded-xl border cursor-pointer transition-all text-xs font-medium",
+                                  field.value === "password"
+                                    ? "border-emerald-500/45 bg-emerald-500/12 text-emerald-300"
+                                    : "border-white/[0.08] bg-black/20 text-zinc-400 hover:border-white/[0.16] hover:text-zinc-200",
+                                )}
+                              >
+                                <RadioGroupItem value="password" className="sr-only" />
+                                <Lock size={14} />
+                                <span>Password</span>
+                              </label>
+                              <label
+                                className={cn(
+                                  "flex items-center gap-2 px-3 py-2.5 rounded-xl border cursor-pointer transition-all text-xs font-medium",
+                                  field.value === "privateKey"
+                                    ? "border-amber-500/45 bg-amber-500/12 text-amber-300"
+                                    : "border-white/[0.08] bg-black/20 text-zinc-400 hover:border-white/[0.16] hover:text-zinc-200",
+                                )}
+                              >
+                                <RadioGroupItem value="privateKey" className="sr-only" />
+                                <KeyRound size={14} />
+                                <span>Private Key</span>
+                              </label>
+                            </RadioGroup>
+                          </FormControl>
+                          <FormMessage className="text-xs text-orange-400" />
+                        </FormItem>
+                      )}
+                    />
+
+                    {currentAuth === "password" ? (
+                      <FormField
+                        control={form.control}
+                        name="password"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-xs text-zinc-400 flex items-center gap-1.5">
+                              <Lock size={12} />
+                              Password
+                            </FormLabel>
+                            <FormControl>
+                              <div className="relative">
+                                <Input
+                                  type={showPassword ? "text" : "password"}
+                                  placeholder="Enter your password"
+                                  className="h-9 bg-black/30 border-white/[0.08] focus:border-emerald-500/50 text-zinc-100 placeholder:text-zinc-600 pr-10"
+                                  {...field}
+                                />
                                 <button
                                   type="button"
-                                  className="absolute top-2 right-2 p-1 rounded text-gray-500 hover:text-gray-300 hover:bg-white/[0.06] transition-colors"
-                                  onClick={() => setShowPrivateKey(!showPrivateKey)}
-                                  title={showPrivateKey ? 'Hide key' : 'Show key'}
+                                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-500 hover:text-zinc-200 transition-colors"
+                                  onClick={() => setShowPassword(!showPassword)}
                                 >
-                                  {showPrivateKey ? <EyeOff size={14} /> : <Eye size={14} />}
+                                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                                 </button>
                               </div>
                             </FormControl>
@@ -385,131 +474,280 @@ export default function SSHConnectionForm<T>({ form, handleSubmit, isLoading, ch
                           </FormItem>
                         )}
                       />
-                    </TabsContent>
-                    <TabsContent value="file" className="mt-3">
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept=".pem,.key,.ppk,.pub,.id_rsa,.id_ed25519,.id_ecdsa"
-                        onChange={handleFileUpload}
-                        className="hidden"
-                      />
-                      <button
-                        type="button"
-                        onClick={triggerFileSelect}
-                        className="w-full flex flex-col items-center justify-center gap-2 py-8 rounded-lg border-2 border-dashed border-white/[0.1] hover:border-amber-500/30 bg-white/[0.02] hover:bg-amber-500/5 transition-all cursor-pointer group"
-                      >
-                        <Upload size={24} className="text-gray-500 group-hover:text-amber-400 transition-colors" />
-                        {fileName ? (
-                          <span className="text-sm text-amber-400">{fileName}</span>
-                        ) : (
-                          <>
-                            <span className="text-sm text-gray-400">Click to upload private key</span>
-                            <span className="text-[10px] text-gray-600">.pem, .key, .ppk, id_rsa, id_ed25519</span>
-                          </>
-                        )}
-                      </button>
-                      {fileName && (
-                        <p className="text-xs text-emerald-400 mt-2 flex items-center gap-1">
-                          <FileKey size={12} />
-                          Key loaded into form
-                        </p>
-                      )}
-                    </TabsContent>
-                  </Tabs>
-                </div>
-              )}
-              </div>
-
-              {/* Save Credentials */}
-              <FormField
-                control={form.control}
-                name="saveCredentials"
-                render={({ field }) => (
-                  <FormItem className="flex items-center gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] p-3">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                        className="data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500"
-                      />
-                    </FormControl>
-                    <div className="flex items-center gap-2 text-sm text-gray-400">
-                      <Save size={14} />
-                      Save connection for quick access
-                    </div>
-                  </FormItem>
-                )}
-              />
-
-              {/* Local Name (conditional) */}
-              {form.watch("saveCredentials") && (
-                <FormField
-                  control={form.control}
-                  name="localName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-xs text-gray-400">Connection Name</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="My Ubuntu Server"
-                          className="bg-white/[0.03] border-white/[0.08] focus:border-emerald-500/50 text-gray-200 placeholder:text-gray-600"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage className="text-xs text-orange-400" />
-                    </FormItem>
-                  )}
-                />
-              )}
-              </div>
-
-              {/* Fixed Footer — Actions + Error */}
-              <div className="shrink-0 border-t border-white/[0.07] bg-white/[0.02] p-4 space-y-3">
-                {/* Error Banner */}
-                {activeTabId && sessions[activeTabId] && sessions[activeTabId].status === 'error' && (
-                  <div className="px-3 py-2 rounded-lg border border-rose-500/25 bg-rose-500/10 text-rose-400 text-xs">
-                    <span className="font-medium">Connection failed:</span> {sessions[activeTabId]?.error}
-                  </div>
-                )}
-                
-                {/* Actions */}
-                <div className="flex gap-2">
-                  <Button
-                    type="submit"
-                    disabled={isLoading}
-                    className="flex-1 h-9 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs shadow-[0_0_20px_-6px_rgba(16,185,129,0.6)]"
-                  >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Connecting...
-                      </>
                     ) : (
-                      <>
-                        <Server size={15} className="mr-2" />
-                        Connect to Server
-                      </>
+                      <div className="space-y-2.5">
+                        <Tabs defaultValue="paste" className="w-full">
+                          <TabsList className="w-full bg-black/30 border border-white/[0.07] p-1 h-auto rounded-lg">
+                            <TabsTrigger
+                              value="paste"
+                              className="flex-1 text-xs data-[state=active]:bg-amber-500/15 data-[state=active]:text-amber-300 text-zinc-500 rounded-md"
+                            >
+                              Paste PEM / Key
+                            </TabsTrigger>
+                            <TabsTrigger
+                              value="file"
+                              className="flex-1 text-xs data-[state=active]:bg-amber-500/15 data-[state=active]:text-amber-300 text-zinc-500 rounded-md"
+                            >
+                              Upload Key File
+                            </TabsTrigger>
+                          </TabsList>
+                          <TabsContent value="paste" className="mt-2.5">
+                            <FormField
+                              control={form.control}
+                              name="privateKeyText"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormControl>
+                                    <div className="relative">
+                                      {showPrivateKey ? (
+                                        <Textarea
+                                          placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"
+                                          className="min-h-[120px] w-full bg-black/30 border-white/[0.08] focus:border-amber-500/50 text-zinc-100 placeholder:text-zinc-600 font-mono text-xs resize-none pr-10"
+                                          {...field}
+                                        />
+                                      ) : (
+                                        <div
+                                          className="min-h-[120px] w-full bg-black/30 border border-white/[0.08] rounded-md px-3 py-2 font-mono text-xs text-zinc-500 cursor-text overflow-hidden"
+                                          onClick={() => setShowPrivateKey(true)}
+                                        >
+                                          {field.value ? (
+                                            <span className="select-none">
+                                              {"•".repeat(Math.min(field.value.length, 180))}
+                                            </span>
+                                          ) : (
+                                            <span className="text-zinc-600">
+                                              -----BEGIN OPENSSH PRIVATE KEY-----
+                                              <br />
+                                              ...
+                                              <br />
+                                              -----END OPENSSH PRIVATE KEY-----
+                                            </span>
+                                          )}
+                                        </div>
+                                      )}
+                                      <button
+                                        type="button"
+                                        className="absolute top-2 right-2 p-1 rounded text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.06] transition-colors"
+                                        onClick={() => setShowPrivateKey(!showPrivateKey)}
+                                        title={showPrivateKey ? "Hide key" : "Show key"}
+                                      >
+                                        {showPrivateKey ? <EyeOff size={14} /> : <Eye size={14} />}
+                                      </button>
+                                    </div>
+                                  </FormControl>
+                                  <FormMessage className="text-xs text-orange-400" />
+                                </FormItem>
+                              )}
+                            />
+                          </TabsContent>
+                          <TabsContent value="file" className="mt-2.5">
+                            <input
+                              ref={fileInputRef}
+                              type="file"
+                              accept=".pem,.key,.ppk,.pub,.id_rsa,.id_ed25519,.id_ecdsa"
+                              onChange={handleFileUpload}
+                              className="hidden"
+                            />
+                            <button
+                              type="button"
+                              onClick={triggerFileSelect}
+                              className="w-full flex flex-col items-center justify-center gap-1.5 py-6 rounded-xl border border-dashed border-white/[0.12] hover:border-amber-500/40 bg-black/25 hover:bg-amber-500/5 transition-all cursor-pointer group"
+                            >
+                              <Upload
+                                size={20}
+                                className="text-zinc-500 group-hover:text-amber-400 transition-colors"
+                              />
+                              {fileName ? (
+                                <span className="text-xs font-medium text-amber-400">{fileName}</span>
+                              ) : (
+                                <>
+                                  <span className="text-xs text-zinc-300">
+                                    Click to choose private key file
+                                  </span>
+                                  <span className="text-[10px] font-mono text-zinc-600">
+                                    .pem, .key, .ppk, id_rsa, id_ed25519
+                                  </span>
+                                </>
+                              )}
+                            </button>
+                            {fileName && (
+                              <p className="text-xs text-emerald-400 mt-1.5 flex items-center gap-1">
+                                <FileKey size={12} />
+                                Key loaded into session form
+                              </p>
+                            )}
+                          </TabsContent>
+                        </Tabs>
+                      </div>
                     )}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      form.reset();
-                      setFileName(null);
-                    }}
-                    title="Reset form"
-                    className="h-9 border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.07] text-zinc-400"
-                  >
-                    <RotateCcw size={15} />
-                  </Button>
+                  </div>
+
+                  {/* Save Credentials Vault */}
+                  <div className="rounded-xl border border-white/[0.06] bg-white/[0.015] p-3.5 space-y-3">
+                    <FormField
+                      control={form.control}
+                      name="saveCredentials"
+                      render={({ field }) => (
+                        <FormItem className="flex items-center justify-between gap-3 space-y-0">
+                          <label className="flex items-center gap-2.5 text-xs font-medium text-zinc-300 cursor-pointer flex-1">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                className="data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500"
+                              />
+                            </FormControl>
+                            <Save size={13} className="text-emerald-400" />
+                            <span>Save host to encrypted local vault</span>
+                          </label>
+                          <span className="text-[10px] font-mono text-zinc-500">IndexedDB</span>
+                        </FormItem>
+                      )}
+                    />
+
+                    {currentSave && (
+                      <FormField
+                        control={form.control}
+                        name="localName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-xs text-zinc-400">
+                              Connection Alias
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="Production API · eu-west-1"
+                                className="h-9 bg-black/30 border-white/[0.08] focus:border-emerald-500/50 text-zinc-100 placeholder:text-zinc-600 text-xs"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage className="text-xs text-orange-400" />
+                          </FormItem>
+                        )}
+                      />
+                    )}
+                  </div>
                 </div>
+
+                {/* Fixed Footer */}
+                <div className="shrink-0 border-t border-white/[0.07] bg-white/[0.015] p-4 space-y-2.5">
+                  {sessionError && (
+                    <div className="px-3 py-2 rounded-lg border border-rose-500/25 bg-rose-500/10 text-rose-400 text-xs">
+                      <span className="font-medium">Connection failed:</span> {sessionError}
+                    </div>
+                  )}
+
+                  <div className="flex gap-2">
+                    <Button
+                      type="submit"
+                      disabled={isLoading}
+                      className={cn(
+                        "flex-1 h-9 text-zinc-950 font-semibold text-xs",
+                        isSftp
+                          ? "bg-sky-500 hover:bg-sky-400 shadow-[0_0_20px_-6px_rgba(56,189,248,0.65)]"
+                          : "bg-emerald-500 hover:bg-emerald-400 shadow-[0_0_20px_-6px_rgba(16,185,129,0.65)]",
+                      )}
+                    >
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Connecting...
+                        </>
+                      ) : isSftp ? (
+                        <>
+                          <FolderOpen size={14} className="mr-2" />
+                          Mount SFTP Session
+                        </>
+                      ) : (
+                        <>
+                          <Terminal size={14} className="mr-2" />
+                          Connect to Server
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        form.reset();
+                        setFileName(null);
+                      }}
+                      title="Reset form"
+                      className="h-9 border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.07] text-zinc-400"
+                    >
+                      <RotateCcw size={14} />
+                    </Button>
+                  </div>
+                </div>
+              </form>
+            </Form>
+          </div>
+
+          {/* Right Live Preview & Security Rail */}
+          <aside className="hidden md:flex w-64 shrink-0 flex-col gap-3">
+            <div className="saas-card rounded-2xl p-4 space-y-3.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400">
+                  Target Preview
+                </span>
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1 text-[10px] font-mono",
+                    currentHost && currentUsername ? "text-emerald-400" : "text-zinc-500",
+                  )}
+                >
+                  <CheckCircle2 size={11} />
+                  {currentHost && currentUsername ? "Ready" : "Incomplete"}
+                </span>
               </div>
-            </form>
-          </Form>
+
+              <div className="rounded-xl border border-white/[0.07] bg-black/50 p-3 font-mono text-[11px] text-emerald-300 break-all leading-relaxed">
+                <span className="text-zinc-500 select-none">$ </span>
+                {resolvedCommand}
+              </div>
+
+              <dl className="space-y-2 text-xs pt-1 border-t border-white/[0.06]">
+                <div className="flex justify-between gap-2">
+                  <dt className="text-zinc-500">Alias</dt>
+                  <dd className="text-zinc-200 font-medium truncate max-w-[130px]">
+                    {currentAlias || currentHost || "Untitled"}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-zinc-500">Port</dt>
+                  <dd className="font-mono text-zinc-200">{currentPort || 22}</dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-zinc-500">Auth</dt>
+                  <dd className="text-zinc-200">
+                    {currentAuth === "privateKey" ? "Private Key" : "Password"}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-zinc-500">Vault</dt>
+                  <dd className={currentSave ? "text-emerald-400" : "text-zinc-400"}>
+                    {currentSave ? "Saved locally" : "Ephemeral"}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="saas-card rounded-2xl p-4 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-semibold text-zinc-200">
+                <ShieldCheck size={14} className="text-emerald-400 shrink-0" />
+                <span>Encrypted Transport</span>
+              </div>
+              <p className="text-[11px] text-zinc-500 leading-relaxed">
+                Session keys &amp; host credentials stay in your browser&apos;s IndexedDB and stream over Socket.IO SSH2 tunnels.
+              </p>
+              <div className="pt-1 flex items-center justify-between text-[11px] text-zinc-500 border-t border-white/[0.06]">
+                <span>Quick Switcher</span>
+                <kbd className="saas-kbd">Ctrl+J</kbd>
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     </div>
-  )
+  );
 }
