@@ -1,0 +1,22 @@
+User-agent: *
+Allow: /
+Disallow: /ssh
+Disallow: /collab/
+
+# Social / chat link-preview crawlers need the image
+User-agent: facebookexternalhit
+Allow: /
+User-agent: Twitterbot
+Allow: /
+User-agent: LinkedInBot
+Allow: /
+User-agent: Slackbot
+Allow: /
+User-agent: Discordbot
+Allow: /
+User-agent: WhatsApp
+Allow: /
+User-agent: TelegramBot
+Allow: /
+
+Sitemap: https://terminus.enjoys.in/sitemap.xml

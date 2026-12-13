@@ -3,6 +3,7 @@ import App from "./App";
 import SelectService from "@/features/dashboard/DashboardOverviewPage";
 import ProtectedLayout from "@/features/dashboard/WorkspaceLayout";
 import RouteErrorBoundary from "@/components/common/RouteErrorBoundary";
+import Seo from "@/components/common/Seo";
 import { Loader2 } from "lucide-react";
 
 
@@ -44,13 +45,23 @@ export const router = createBrowserRouter([
     {
         path: "/",
         index: true,
-        element: <App />,
+        element: (
+            <>
+                <Seo path="/" />
+                <App />
+            </>
+        ),
         errorElement: <RouteErrorBoundary />,
 
     },
     {
         path: "about",
-        element: <div>About</div>,
+        element: (
+            <>
+                <Seo title="About — Terminus Web" noindex />
+                <div>About</div>
+            </>
+        ),
     },
 
     {
@@ -58,13 +69,19 @@ export const router = createBrowserRouter([
         errorElement: <RouteErrorBoundary />,
         element: (
             <SocketContextProvider>
+                <Seo noindex />
                 {withSuspense(<TerminalComponent />)}
             </SocketContextProvider>
         ),
     },
     {
         path: "/ssh",
-        element: <ProtectedLayout />,
+        element: (
+            <>
+                <Seo noindex />
+                <ProtectedLayout />
+            </>
+        ),
         errorElement: <RouteErrorBoundary />,
         children: [
             {
@@ -105,10 +122,20 @@ export const router = createBrowserRouter([
     {
         path: "/collab/terminal/:sessionId",
         errorElement: <RouteErrorBoundary />,
-        element: withSuspense(<CollabTerminalPage />),
+        element: (
+            <>
+                <Seo title="Collaborative Terminal — Terminus Web" noindex />
+                {withSuspense(<CollabTerminalPage />)}
+            </>
+        ),
     },
     {
         path: "*",
-        element: <div>404</div>,
+        element: (
+            <>
+                <Seo title="Page not found — Terminus Web" noindex />
+                <div>404</div>
+            </>
+        ),
     },
 ]);
