@@ -19,6 +19,7 @@ import { useKubernetesStore } from "@/store/kubernetesStore";
 import { useWidgetStore } from "@/store/widgetStore";
 import { usePanelStore } from "@/store/panelStore";
 import { PANELS } from "../../panels/panels";
+import SubShellPanel from "../../panels/subshell-panel";
 import WatcherRunner from "../../panels/watcher-runner";
 
 /**
@@ -91,6 +92,13 @@ const TerminalOverlaysLayer = memo(function TerminalOverlaysLayer() {
               />
             ),
         )}
+      {sessionId && openPanels.subshell && (
+        <SubShellPanel
+          key={`subshell-${sessionId}`}
+          sessionId={sessionId}
+          onClose={() => closePanel("subshell")}
+        />
+      )}
       {sessionId &&
         widgetsEnabled &&
         !dashboard &&

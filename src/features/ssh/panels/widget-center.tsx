@@ -11,6 +11,7 @@ import {
   Pencil,
   Plus,
   Save,
+  SquareTerminal,
   Trash2,
 } from "lucide-react";
 import { useSessionTheme } from "@/hooks/useSessionTheme";
@@ -673,6 +674,17 @@ const WidgetCenter = memo(function WidgetCenter() {
               );
             })
           )}
+        </SaasDrawerSection>
+
+        <SaasDrawerSection title="Sub-Shell">
+          <BuiltInPanelRow
+            label="Sub-Shell"
+            description="Mini xterm over exec stream — run commands while main shell is busy"
+            icon={<SquareTerminal size={15} />}
+            accentColor={colors.green}
+            isOpen={!!openPanels.subshell}
+            onToggle={() => togglePanel("subshell")}
+          />
         </SaasDrawerSection>
       </div>
     </div>
