@@ -23,6 +23,12 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // Vite's lazy-import helper and Rollup's CommonJS helpers are used by the
+          // entry. Left unassigned, Rollup may put them in vendor-monaco, which then
+          // makes every page download all of Monaco before it can render.
+          if (id.includes("vite/preload-helper") || id.includes("commonjsHelpers"))
+            return "vendor-react";
+
           if (!id.includes("node_modules")) return;
 
           // ── Monaco editor core ─────────────────────────────

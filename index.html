@@ -1,9 +1,59 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+    <!-- ───────────── First paint (theme + boot screen) ───────────── -->
+    <!-- Applies the saved theme before the first paint. Keep in sync with theme-provider.tsx. -->
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem("vite-ui-theme") || "dark";
+          if (theme === "system") {
+            theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          if (theme === "light") document.documentElement.className = "light";
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html { background: #09090b; }
+      html.light { background: #fff; }
+      .boot {
+        box-sizing: border-box; min-height: 100vh; padding: 2rem 1.5rem;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        font-family: system-ui, sans-serif; text-align: center; color: #a1a1aa;
+        /* Delayed so fast loads go straight to the app without flashing this screen. */
+        animation: boot-in 0.25s ease-out 0.2s both;
+      }
+      .boot img { width: 64px; height: 64px; margin: 0 0 1.5rem; }
+      .boot h1 {
+        max-width: 36rem; margin: 0 0 0.75rem; color: #f4f4f5;
+        font-size: 1.5rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em;
+      }
+      .boot p { max-width: 34rem; margin: 0 0 1.25rem; font-size: 0.9375rem; line-height: 1.6; }
+      .boot a { color: #00e676; text-decoration: none; }
+      .boot-bar {
+        position: relative; overflow: hidden; width: 160px; height: 3px; margin: 0.5rem 0 1.75rem;
+        border-radius: 3px; background: rgba(128, 128, 128, 0.25);
+      }
+      .boot-bar::after {
+        content: ""; position: absolute; inset: 0; width: 40%; border-radius: inherit;
+        background: #00e676; animation: boot-slide 1.1s ease-in-out infinite;
+      }
+      .light .boot { color: #52525b; }
+      .light .boot h1 { color: #18181b; }
+      .light .boot a { color: #15803d; }
+      @keyframes boot-in { from { opacity: 0; } }
+      @keyframes boot-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      @media (prefers-reduced-motion: reduce) {
+        .boot, .boot-bar::after { animation: none; }
+        .boot-bar::after { width: 100%; }
+      }
+    </style>
+    <noscript><style>.boot-bar { display: none; }</style></noscript>
 
     <!-- ───────────── Primary SEO ───────────── -->
     <title>Terminus Web — Browser-based SSH, SFTP &amp; Code Editor</title>
@@ -247,20 +297,22 @@
   </head>
   <body>
     <!--
-      Static, crawler-readable fallback (single H1). React replaces everything inside
+      Boot screen + crawler-readable fallback (single H1), styled in <head>. React replaces everything inside
       #root on mount, so the real page still renders exactly one top-level heading (see Hero.tsx).
     -->
     <div id="root">
-      <main style="font-family: system-ui, sans-serif; max-width: 720px; margin: 4rem auto; padding: 0 1rem; color: #e4e4e7; background: #0a0a0a; min-height: 100vh">
+      <main class="boot">
+        <img src="/favicon.svg" alt="" width="64" height="64" />
         <h1>Terminus Web — Browser-based SSH, SFTP &amp; Code Editor</h1>
         <p>
           Terminus Web is a free, open-source DevOps workspace that runs entirely in your browser:
           SSH terminal, SFTP file manager, Monaco code editor, real-time collaborative terminal
           sharing and AI assistance. No installation required.
         </p>
+        <div class="boot-bar" aria-hidden="true"></div>
         <noscript><p>JavaScript is required to run the terminal. Please enable it in your browser settings.</p></noscript>
         <p>
-          <a href="https://github.com/Mullayam/terminus-web" style="color: #00e676">View the source on GitHub</a>
+          <a href="https://github.com/Mullayam/terminus-web">View the source on GitHub</a>
         </p>
       </main>
     </div>

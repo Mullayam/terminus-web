@@ -1,15 +1,15 @@
 import { lazy, Suspense } from "react";
 import App from "./App";
-import SelectService from "@/features/dashboard/DashboardOverviewPage";
-import ProtectedLayout from "@/features/dashboard/WorkspaceLayout";
 import RouteErrorBoundary from "@/components/common/RouteErrorBoundary";
 import Seo from "@/components/common/Seo";
 import { Loader2 } from "lucide-react";
 
 
 
-// const NewSSH = lazy(() => import("@/features/ssh/SshWorkspacePage"));
-import NewSSH from '@/features/ssh/SshWorkspacePage';
+// Keep the workspace lazy: a static import here ships xterm, Dexie, etc. to the landing page.
+const ProtectedLayout = lazy(() => import("@/features/dashboard/WorkspaceLayout"));
+const SelectService = lazy(() => import("@/features/dashboard/DashboardOverviewPage"));
+const NewSSH = lazy(() => import("@/features/ssh/SshWorkspacePage"));
 const SFTP = lazy(() => import("@/features/sftp/SftpWorkspacePage"));
 
 
@@ -79,7 +79,7 @@ export const router = createBrowserRouter([
         element: (
             <>
                 <Seo noindex />
-                <ProtectedLayout />
+                {withSuspense(<ProtectedLayout />)}
             </>
         ),
         errorElement: <RouteErrorBoundary />,
@@ -87,12 +87,12 @@ export const router = createBrowserRouter([
             {
                 index: true,
                 path: "",
-                element: <SelectService />,
+                element: withSuspense(<SelectService />),
             },
 
             {
                 path: "connect",
-                element: <NewSSH />,
+                element: withSuspense(<NewSSH />),
             },
 
             {
