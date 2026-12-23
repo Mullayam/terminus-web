@@ -242,8 +242,10 @@ export const CommandList = memo(function CommandList() {
         </div>
       )}
 
-      <ScrollArea className="flex-1">
-        <div className="p-3 space-y-2">
+      {/* Radix wraps viewport content in `display: table`, which grows to the widest
+          snippet and defeats `truncate`. Force block layout so cards fit the drawer. */}
+      <ScrollArea className="flex-1 min-h-0 [&_[data-radix-scroll-area-viewport]>div]:!block">
+        <div className="p-3 space-y-2 min-w-0">
           {filteredCommands.length === 0 ? (
             <SaasDrawerEmptyState
               icon={<Terminal className="h-4 w-4" />}
