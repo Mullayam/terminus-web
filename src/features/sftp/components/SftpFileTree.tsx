@@ -15,6 +15,7 @@ import {
   Info,
   PanelLeftClose,
   PanelLeftOpen,
+  PanelRight,
   Pencil,
   RefreshCw,
   ShieldCheck,
@@ -38,6 +39,7 @@ export interface TreeContextActions {
   onEdit?: (fullPath: string, name: string, isDir: boolean) => void;
   onEditWithEditor?: (fullPath: string, name: string) => void;
   onPreview?: (fullPath: string, name: string) => void;
+  onSidePreview?: (fullPath: string, name: string) => void;
   onRename?: (node: TreeNode) => void;
   onMove?: (node: TreeNode) => void;
   onDelete?: (node: TreeNode) => void;
@@ -141,6 +143,16 @@ function buildContextItems(node: TreeNode, actions?: TreeContextActions) {
     disabled: isDir || !actions.isPreviewable?.(node.name),
     action: () => actions.onPreview?.(node.fullPath, node.name),
   });
+
+  // Preview in side pane
+  if (actions.onSidePreview) {
+    items.push({
+      label: "Preview in Side Pane",
+      icon: <PanelRight className="w-4 h-4" />,
+      disabled: isDir || !actions.isPreviewable?.(node.name),
+      action: () => actions.onSidePreview?.(node.fullPath, node.name),
+    });
+  }
 
   // Refresh
   items.push({

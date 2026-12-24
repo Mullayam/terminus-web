@@ -13,6 +13,7 @@
 import { useEffect, useState, useRef, useMemo, useCallback } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { ApiCore } from "@/lib/api";
+import { ExternalLink, X } from "lucide-react";
 import Prism from "prismjs";
 import { loadLanguageForFile } from "@/lib/loadPrismLanguage";
 import { applyPrismTheme, DEFAULT_THEME_KEY } from "../themes/editor-themes";
@@ -76,12 +77,42 @@ export function isPreviewable(fileName: string): boolean {
     return detectMediaType(fileName) !== "unknown";
 }
 
+/** Build the URL of the full-page preview route for a remote file. */
+export function buildPreviewUrl(remotePath: string, tabId: string): string {
+    return `/ssh/sftp/preview?path=${encodeURIComponent(remotePath)}&tabId=${encodeURIComponent(tabId)}`;
+}
+
 export default function MediaPreviewPage() {
     const [params] = useSearchParams();
     const navigate = useNavigate();
 
-    const remotePath = params.get("path") ?? "";
-    const tabId = params.get("tabId") ?? "";
+    return (
+        <MediaPreview
+            remotePath={params.get("path") ?? ""}
+            tabId={params.get("tabId") ?? ""}
+            variant="page"
+            onClose={() => navigate(-1)}
+        />
+    );
+}
+
+interface MediaPreviewProps {
+    remotePath: string;
+    tabId: string;
+    /** "page" = full browser page, "pane" = embedded side pane */
+    variant?: "page" | "pane";
+    /** Back (page) or close (pane) handler */
+    onClose?: () => void;
+}
+
+/**
+ * Reusable preview renderer — used by the full-page route and by the
+ * SFTP side preview pane.
+ */
+export function MediaPreview({ remotePath, tabId, variant = "page", onClose }: MediaPreviewProps) {
+    const isPane = variant === "pane";
+    const rootH = isPane ? "h-full" : "h-screen";
+    const [reloadKey, setReloadKey] = useState(0);
 
     const fileName = remotePath.split("/").pop() ?? "file";
     const mediaType = detectMediaType(fileName);
@@ -106,6 +137,14 @@ export default function MediaPreviewPage() {
     }, []);
 
     useEffect(() => {
+        // Reset state so the pane can be reused for a different file
+        setObjectUrl(null);
+        setTextContent(null);
+        setHighlightedHtml(null);
+        setShowSource(false);
+        setError(null);
+        setLoading(true);
+
         if (!remotePath || !tabId) {
             setError("Missing path or tabId parameter");
             setLoading(false);
@@ -163,7 +202,7 @@ export default function MediaPreviewPage() {
                 urlRef.current = null;
             }
         };
-    }, [remotePath, tabId, fileName, mediaType]);
+    }, [remotePath, tabId, fileName, mediaType, reloadKey]);
 
     // ── Load Prism grammar and highlight text content ─────────
     useEffect(() => {
@@ -242,7 +281,7 @@ export default function MediaPreviewPage() {
     // ── Missing params ───────────────────────────────────────
     if (!remotePath || !tabId) {
         return (
-            <div className="flex items-center justify-center h-screen bg-[#0a0a0a] text-white">
+            <div className={`flex items-center justify-center ${rootH} bg-[#0a0a0a] text-white`}>
                 <div className="text-center space-y-3">
                     <h2 className="text-lg font-semibold">Missing Parameters</h2>
                     <p className="text-sm text-gray-400">
@@ -250,10 +289,10 @@ export default function MediaPreviewPage() {
                         <code className="px-1 py-0.5 rounded bg-gray-800">tabId</code> URL parameters are required.
                     </p>
                     <button
-                        onClick={() => navigate(-1)}
+                        onClick={() => onClose?.()}
                         className="px-4 py-1.5 rounded text-sm bg-gray-700 text-white border-none cursor-pointer hover:bg-gray-600 transition-colors"
                     >
-                        Go Back
+                        {isPane ? "Close" : "Go Back"}
                     </button>
                 </div>
             </div>
@@ -263,7 +302,7 @@ export default function MediaPreviewPage() {
     // ── Loading ──────────────────────────────────────────────
     if (loading) {
         return (
-            <div className="flex items-center justify-center h-screen bg-[#0a0a0a] text-white">
+            <div className={`flex items-center justify-center ${rootH} bg-[#0a0a0a] text-white`}>
                 <div className="flex flex-col items-center gap-3">
                     <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
                     <span className="text-sm text-gray-400">Loading preview…</span>
@@ -276,19 +315,19 @@ export default function MediaPreviewPage() {
     // ── Error ────────────────────────────────────────────────
     if (error) {
         return (
-            <div className="flex items-center justify-center h-screen bg-[#0a0a0a] text-white">
+            <div className={`flex items-center justify-center ${rootH} bg-[#0a0a0a] text-white`}>
                 <div className="text-center space-y-3 max-w-md">
                     <h2 className="text-lg font-semibold text-red-400">Preview Error</h2>
                     <p className="text-sm text-gray-400">{error}</p>
                     <div className="flex gap-2 justify-center">
                         <button
-                            onClick={() => navigate(-1)}
+                            onClick={() => onClose?.()}
                             className="px-4 py-1.5 rounded text-sm bg-gray-700 text-white border-none cursor-pointer hover:bg-gray-600 transition-colors"
                         >
-                            Go Back
+                            {isPane ? "Close" : "Go Back"}
                         </button>
                         <button
-                            onClick={() => window.location.reload()}
+                            onClick={() => setReloadKey((k) => k + 1)}
                             className="px-4 py-1.5 rounded text-sm bg-blue-600 text-white border-none cursor-pointer hover:bg-blue-500 transition-colors"
                         >
                             Retry
@@ -301,16 +340,18 @@ export default function MediaPreviewPage() {
 
     // ── Preview content ──────────────────────────────────────
     return (
-        <div className="flex flex-col h-screen bg-[#090a0d] text-zinc-100">
+        <div className={`flex flex-col ${rootH} min-w-0 bg-[#090a0d] text-zinc-100`}>
             {/* Header bar */}
-            <div className="flex items-center justify-between px-4 py-2.5 bg-[#0f1014] border-b border-white/[0.06] shrink-0">
+            <div className={`flex items-center justify-between ${isPane ? "px-3 py-2" : "px-4 py-2.5"} gap-2 bg-[#0f1014] border-b border-white/[0.06] shrink-0`}>
                 <div className="flex items-center gap-3 min-w-0">
-                    <button
-                        onClick={() => navigate(-1)}
-                        className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 cursor-pointer hover:bg-white/[0.08] hover:text-white transition-colors shrink-0"
-                    >
-                        ← Back
-                    </button>
+                    {!isPane && (
+                        <button
+                            onClick={() => onClose?.()}
+                            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 cursor-pointer hover:bg-white/[0.08] hover:text-white transition-colors shrink-0"
+                        >
+                            ← Back
+                        </button>
+                    )}
                     <span className="text-sm font-semibold truncate">{fileName}</span>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.06] text-zinc-400 uppercase shrink-0">{mediaType}</span>
                 </div>
@@ -337,11 +378,29 @@ export default function MediaPreviewPage() {
                             Download
                         </a>
                     )}
+                    {isPane && (
+                        <>
+                            <button
+                                onClick={() => window.open(buildPreviewUrl(remotePath, tabId), "_blank")}
+                                title="Open in new tab"
+                                className="px-2 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 cursor-pointer hover:bg-white/[0.08] hover:text-white transition-colors"
+                            >
+                                <ExternalLink className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                                onClick={() => onClose?.()}
+                                title="Close preview"
+                                className="px-2 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 cursor-pointer hover:bg-rose-500/20 hover:text-white transition-colors"
+                            >
+                                <X className="w-3.5 h-3.5" />
+                            </button>
+                        </>
+                    )}
                 </div>
             </div>
 
             {/* Content area */}
-            <div className="flex-1 flex items-center justify-center overflow-auto p-4 min-h-0">
+            <div className={`flex-1 flex items-center justify-center overflow-auto ${isPane ? "p-2" : "p-4"} min-h-0`}>
                 {/* ── Image ── */}
                 {mediaType === "image" && objectUrl && (
                     <img

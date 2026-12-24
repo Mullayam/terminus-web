@@ -46,6 +46,7 @@ import { FileEditor } from "./FileEditor";
 import type { RootObject } from "./FileList";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
+import { MediaPreview, buildPreviewUrl, isPreviewable } from "../pages/MediaPreviewPage";
 
 type DroppedFile = File & { path?: string };
 
@@ -161,6 +162,8 @@ export function FilePane({
   const [treeCollapsed, setTreeCollapsed] = useState(false);
   const [treeStats, setTreeStats] = useState<RootObject | null>(null);
   const [newItemDialog, setNewItemDialog] = useState<{ open: boolean; type: "file" | "folder" }>({ open: false, type: "file" });
+  /** Remote path shown in the side preview pane (null = pane closed) */
+  const [sidePreviewPath, setSidePreviewPath] = useState<string | null>(null);
 
   // Get homeDir from the store — always use own tabId, never activeTabId
   const homeDir = session?.homeDir || "/";
@@ -262,11 +265,9 @@ export function FilePane({
         );
       },
       onPreview: (fullPath) => {
-        window.open(
-          `/ssh/sftp/preview?path=${encodeURIComponent(fullPath)}&tabId=${encodeURIComponent(tabId ?? "")}`,
-          "_blank",
-        );
+        window.open(buildPreviewUrl(fullPath, tabId ?? ""), "_blank");
       },
+      onSidePreview: (fullPath) => setSidePreviewPath(fullPath),
       onRefresh: () => {
         socket?.emit(SocketEventConstants.SFTP_GET_FILE, { dirPath: path });
       },
@@ -331,32 +332,7 @@ export function FilePane({
         }
         socket?.emit(SocketEventConstants.SFTP_GET_FILE, { dirPath: path });
       },
-      isPreviewable: (name) => {
-        const ext = name.includes(".")
-          ? name.split(".").pop()?.toLowerCase()
-          : "";
-        return [
-          "jpg",
-          "jpeg",
-          "png",
-          "gif",
-          "svg",
-          "webp",
-          "bmp",
-          "ico",
-          "mp4",
-          "webm",
-          "mp3",
-          "wav",
-          "ogg",
-          "pdf",
-          "md",
-          "txt",
-          "log",
-          "html",
-          "htm",
-        ].includes(ext || "");
-      },
+      isPreviewable: (name) => isPreviewable(name),
       /* ── Render functions for tree context menu dialogs ── */
       renderEdit: (fullPath, name) => (
         <FileEditor filePath={fullPath} fileName={name} socket={socket} />
@@ -638,6 +614,8 @@ export function FilePane({
         <ResizablePanelGroup direction="horizontal" className="flex-1 min-h-0">
           {/* ── Left: File Tree Sidebar ── */}
           <ResizablePanel
+            id="sftp-tree"
+            order={1}
             defaultSize={treeCollapsed ? 3 : 20}
             minSize={15}
             maxSize={40}
@@ -659,7 +637,7 @@ export function FilePane({
           <ResizableHandle withHandle />
 
           {/* ── Right: Existing file pane content ── */}
-          <ResizablePanel defaultSize={80}>
+          <ResizablePanel id="sftp-files" order={2} defaultSize={80} minSize={25}>
             <div
               className="flex flex-col h-full"
               onDragEnter={handleDragEnter}
@@ -809,7 +787,11 @@ export function FilePane({
                     <div className="text-zinc-300 text-xs font-mono">Loading directory…</div>
                   </div>
                 ) : (
-                  <FileList files={filteredFiles} currentDir={path} />
+                  <FileList
+                    files={filteredFiles}
+                    currentDir={path}
+                    onSidePreview={setSidePreviewPath}
+                  />
                 )}
                 {dragOver && (
                   <div
@@ -862,6 +844,21 @@ export function FilePane({
               <ArchiveProgress socket={socket} />
             </div>
           </ResizablePanel>
+
+          {/* ── Far right: side preview pane ── */}
+          {sidePreviewPath && (
+            <>
+              <ResizableHandle withHandle />
+              <ResizablePanel id="sftp-preview" order={3} defaultSize={40} minSize={20}>
+                <MediaPreview
+                  remotePath={sidePreviewPath}
+                  tabId={tabId ?? ""}
+                  variant="pane"
+                  onClose={() => setSidePreviewPath(null)}
+                />
+              </ResizablePanel>
+            </>
+          )}
         </ResizablePanelGroup>
       </div>
 

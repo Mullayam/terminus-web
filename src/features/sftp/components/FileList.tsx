@@ -49,6 +49,7 @@ import {
   CopyPlus,
   FileArchive,
   PackageOpen,
+  PanelRight,
 } from "lucide-react";
 import { DeleteFolderDialog } from "./DeleteDialog";
 import { NewFolderDialog } from "./NewDialog";
@@ -60,7 +61,7 @@ import { StatsInfoCard } from "./StatsInfoCards";
 import { FileEditor } from "./FileEditor";
 import { ApiCore } from "@/lib/api";
 import { useDialogState, useLoadingState } from "@/store";
-import { isPreviewable } from "../pages/MediaPreviewPage";
+import { isPreviewable, buildPreviewUrl } from "../pages/MediaPreviewPage";
 import { useSftpFileActions, isArchiveFile } from "../hooks/useSftpFileActions";
 export type FileOperations = "file" | "folder" | "rename" | "move" | "copy";
 
@@ -439,9 +440,12 @@ function getFileKind(file: SFTP_FILES_LIST): { label: string; color: string } {
 export function FileList({
   files,
   currentDir,
+  onSidePreview,
 }: {
   files: SFTP_FILES_LIST[];
   currentDir: string;
+  /** Open a file in the side preview pane (if supported by the parent) */
+  onSidePreview?: (fullPath: string) => void;
 }) {
   const { toast } = useToast();
   const { socket, tabId } = useSFTPContext();
@@ -868,12 +872,22 @@ export function FileList({
                               !isPreviewable(row.getValue("name")),
                             action: () => {
                               const fullPath = `${currentDir}/${row.getValue("name")}`;
-                              window.open(
-                                `/ssh/sftp/preview?path=${encodeURIComponent(fullPath)}&tabId=${encodeURIComponent(tabId ?? "")}`,
-                                "_blank",
-                              );
+                              window.open(buildPreviewUrl(fullPath, tabId ?? ""), "_blank");
                             },
                           },
+                          ...(onSidePreview
+                            ? [
+                                {
+                                  label: "Preview in Side Pane",
+                                  icon: <PanelRight className="w-4 h-4" />,
+                                  disabled:
+                                    row.original.type === "d" ||
+                                    !isPreviewable(row.getValue("name")),
+                                  action: () =>
+                                    onSidePreview(`${currentDir}/${row.getValue("name")}`),
+                                },
+                              ]
+                            : []),
                           {
                             label: "Duplicate",
                             icon: <CopyPlus className="w-4 h-4" />,
